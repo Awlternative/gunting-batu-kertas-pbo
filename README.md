@@ -109,66 +109,18 @@ Guna mengintegrasikan prinsip PBO dan membagi beban 6 orang pada proyek ini, tim
 
 ### 📍 Minggu 1: Design System & Core Terminal Development
 **Fokus:** Membangun *Core Logic* berbasis OOP murni tanpa dependensi framework.
-
-  - Buat Diagram Kelas (Class Diagram UML) mencakup Class `Player`, `HumanPlayer`, `BotPlayer`, `GameRules`, dan `GameSession`.
-  - Buat repositori Git (GitHub/GitLab) dan atur branch strategy (`main`, `dev-terminal`, `dev-web`).
-  - Implementasi Base Class `Player` (Encapsulation untuk health/score).
-  - Implementasi Subclass `HumanPlayer` & `BotPlayer` (Inheritance & Polymorphism pada method `make_move()`).
-  - Buat game loop berbasis CLI/Terminal (`main.py`).
-  - Penanganan input validator (mencegah error saat user memasukkan angka/huruf acak).
-  - Mempelajari integrasi modul Python eksternal ke struktur file App Django.
-  - Menyusun draft awal Bab 1-2 Laporan PBO (Latar Belakang & Perancangan Sistem).
-
 ---
 
 ### 📍 Minggu 2: Refactoring Terminal Engine & Inisiasi Django
-**Fokus:** Memastikan CLI Game stabil 100% dan memulai repositori Django Web.
-
-  - Menambahkan variasi mode di Terminal (Player vs Bot, Player vs Player, Best of 3/5).
-  - Refactoring kode terminal agar *decoupled* (memisahkan antarmuka terminal dari logika PBO-nya).
-  - Inisiasi Project Django (`django-admin startproject rps_game`) dan buat app `game`.
-  - Mengimpor file class OOP core (dari minggu 1) ke dalam Django App (misal ke `game/logic/`).
-  - Membuat *wireframe* halaman web (Halaman Utama, Halaman Bermain, Halaman Skor).
-  - Setup base template HTML dan CSS framework (Bootstrap/Tailwind).
-  - Code review hasil CLI engine dan penyesuaian arsitektur untuk Django views.
-  - Menulis *Unit Testing* awal (`unittest`) untuk logika kemenangan (Gunting vs Kertas, dll).
-
+**Fokus:** Memastikan CLI Game stabil 100% dan memulai repositori Django Web. 
 ---
 ## role dan jobdesk belum dibagi!!
 ### 📍 Minggu 3: Development Web UI & Web Logic Integration
-**Fokus:** Menghubungkan Game Logic PBO ke dalam Web Django (Session-based state).
-
-- [ ] **M. Rizki Fadhil:**
-  - Membuat Views Django untuk menangani rute permainan (`play/`, `result/`, `reset/`).
-  - Menggunakan Django `request.session` untuk menyimpan keadaan skor sementara selama ronde permainan.
-- [ ] **Muhammad Zikra:**
-  - Mengembangkan tampilan game interactive (tombol aksi Gunting, Batu, Kertas dengan Icon/Gambar).
-  - Membuat halaman *Result Screen* yang menarik ketika game selesai.
-- [ ] **M. Aditya Wardana & Muhammad Aditya:**
-  - Membantu *mapping* logika bot di Django views agar kompatibel dengan request POST/GET.
-- [ ] **M. Awla Ridhani:**
-  - Memastikan *Reusability* (penggunaan ulang) Class PBO dari Terminal ke Web berjalan tanpa menulis ulang logika utama.
-- [ ] **Rionaldi Adiguna Jaya:**
-  - Merancang Model Database Django (`MatchHistory`) untuk menyimpan data statistik (Nama Player, Pilihan Player, Pilihan Bot, Hasil, Tanggal).
-
+**Fokus:** Menghubungkan Game Logic PBO ke dalam Web Django (Session-based state)
 ---
 
 ### 📍 Minggu 4: Database Persistence, Testing, & Finalisasi
 **Fokus:** Penyempurnaan Fitur Tambahan, Bug Fixing, Laporan Akhir PBO.
-
-- [ ] **Rionaldi Adiguna Jaya:**
-  - Menghubungkan Form Nama Player di Web ke Database ORM Django.
-  - Membuat tampilan Halaman *Leaderboard / Riwayat Pertandingan*.
-- [ ] **M. Rizki Fadhil & M. Zikra:**
-  - Polishing UI/UX Web, menambahkan animasi respons visual, dan penanganan error halaman (404/500).
-- [ ] **Muhammad Aditya & M. Aditya Wardana:**
-  - Pengujian akhir pada versi Terminal (CLI) dan menyusun *README.md* panduan cara running program.
-- [ ] **M. Awla Ridhani:**
-  - Integrasi akhir, final bug sweep pada versi Terminal & Web.
-  - Mempersiapkan Slide Presentasi (PowerPoint).
-- [ ] **Seluruh Anggota:**
-  - Review Laporan Akhir PBO, pembuatan Video Demo Projek, dan gladi bersih presentasi.
-
 ---
 
 ## 🎯 Penerapan Konsep PBO yang Harus Ada
