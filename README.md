@@ -75,8 +75,8 @@ Guna mengintegrasikan prinsip PBO dan membagi beban 6 orang pada proyek ini, tim
 
 
 - **Muhammad Aditya**
-  - *Peran:-
-  - *Fokus:-
+  - *Peran:  UIUX DESIGNER
+  - *Fokus:  Membuat prototyping dan desain ui/ux untuk tampilan web django
 - **M. Aditya Wardana**
   - *Peran:-
   - *Fokus:-
