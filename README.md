@@ -74,6 +74,9 @@ Guna mengintegrasikan prinsip PBO dan membagi beban 6 orang pada proyek ini, tim
 ### 🧪 Tim Database, QA & Documentation
 
 
+- **Hafiz Fansuri**
+  - *Peran:  CLI
+  - *Fokus:  
 - **Muhammad Aditya**
   - *Peran:  UIUX DESIGNER
   - *Fokus:  Membuat prototyping dan desain ui/ux untuk tampilan web django
