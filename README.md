@@ -162,6 +162,10 @@ Daftar berikut berisi seluruh aset gambar (.png) bergaya *pixel art* yang diguna
 *   `startButton.png` — Tombol untuk memulai permainan.
 *   `background.png` — Latar belakang visual untuk halaman utama.
 
+### 👥 Credits
+*   `creditsMain.png` — Teks utama kredit.
+*   `daftarKelompok.png` — Tampilan gambar yang berisi jejeran nama anggota kelompok beserta kontribusinya masing-masing.
+
 ### 🎬 Transisi
 *   `backgroundLevel.png` — Latar belakang transisi perpindahan level/babak.
 
