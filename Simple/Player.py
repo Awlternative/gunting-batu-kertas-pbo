@@ -1,6 +1,10 @@
-class Damage:
-    def __init__(self, base_atk=2):
+# Muhammad Rizki Fadhil
+# C030325029
+
+class Player:
+    def __init__(self, base_atk, base_hp):
         self.base_atk = base_atk   # ATK dasar
+        self.base_hp = base_hp
         self.streak = 0            # kemenangan beruntun
 
     def hitung(self):
@@ -24,7 +28,7 @@ class Damage:
 
 # Contoh pakai
 if __name__ == "__main__":
-    player = Damage(base_atk=2)
+    player = Player(base_atk=2)
     print(player.menang())   # 2
     print(player.menang())   # 4
     print(player.menang())   # 8
