@@ -27,28 +27,28 @@ class GameGBK:
         print("Keterangan: g = gunting, b = batu, k = kertas")
 
         while True:
-            input_pemain = input("\nPilih (g/b/k) atau ketik 'keluar': ").lower().strip()
+            input_player = input("\nPilih (g/b/k) atau ketik 'keluar': ").lower().strip()
 
-            if input_pemain == 'keluar':
+            if input_player == 'keluar':
                 print(f"\nGame selesai! Kamu sampai level {self.level}")
                 break
 
-            if input_pemain not in self.pilihan_dict:
+            if input_player not in self.pilihan_dict:
                 print("Eits, pilihannya cuma 'g', 'b', 'k', atau 'keluar' ya!")
                 continue
 
-            pemain = self.pilihan_dict[input_pemain]
-            komputer = random.choice(list(self.pilihan_dict.values()))
-            print(f"Komputer Memilih : {komputer}")
-            print(f"Anda Memilih     : {pemain}")
+            player = self.pilihan_dict[input_player]
+            bot = random.choice(list(self.pilihan_dict.values()))
+            print(f"Komputer Memilih : {bot}")
+            print(f"Anda Memilih     : {player}")
 
-            if pemain == komputer:
+            if player == bot:
                 print("Hasil: Seri! Ronde diulang.")
                 continue   # tidak ada perubahan stat
 
-            elif (pemain == 'batu' and komputer == 'gunting') or \
-                 (pemain == 'gunting' and komputer == 'kertas') or \
-                 (pemain == 'kertas' and komputer == 'batu'):
+            elif (player == 'batu' and bot == 'gunting') or \
+                 (player == 'gunting' and bot == 'kertas') or \
+                 (player == 'kertas' and bot == 'batu'):
                 damage = self.player.menang()   # streak Player naik
                 self.bot.kalah()                # streak Bot reset
                 self.hp_bot -= damage
