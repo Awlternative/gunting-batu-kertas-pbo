@@ -1,0 +1,1 @@
+Khusus menghitung rumus stat tiap naik level (contoh: rumus HP Bot min(10 + 2 * (level - 1), 100) dan cap ATK maksimal).

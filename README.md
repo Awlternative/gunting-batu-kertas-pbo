@@ -1,10 +1,14 @@
-## 🗓️ Todo Singkat
+# Menjalankan Program
+## CLI
+```
+python -m cli.main
+```
+
+## Web
 
 ```
-1. Perancangan Class OOP & Game Terminal Base ✅
-2. Penyempurnaan Terminal Engine & Setup Base Django
-3. Integrasi Class Logic ke Web & Desain UI Django
-4. Testing, Finalisasi dan Presentasi
+cd Web
+python manage.py runserver
 ```
 
 ---

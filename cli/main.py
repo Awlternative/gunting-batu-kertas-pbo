@@ -1,5 +1,5 @@
 import random
-from Damage import Damage   # mengambil class Damage dari Damage.py
+from core.damage import Damage  # mengambil class Damage dari Damage.py
 
 
 class GameGBK:

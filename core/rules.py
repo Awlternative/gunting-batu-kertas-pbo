@@ -1,0 +1,1 @@
+Khusus menyimpan konstanta pilihan (g/b/k) dan aturan penentuan pemenang (menang, kalah, atau seri).
