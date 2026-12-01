@@ -62,14 +62,7 @@ class GameGBK:
 
             print(f"HP Kamu: {max(self.hp_player, 0)} | HP Bot: {max(self.hp_bot, 0)}")
 
-            # Cek hasil level
-            if self.hp_bot <= 0:
-                print("Bot kalah! Naik level!")
-                self.level += 1
-                self.mulai_level()          # streak tetap tersimpan (carry-over)
-            elif self.hp_player <= 0:
-                print(f"GAME OVER! Kamu sampai level {self.level}")
-                break
+
 
 
 if __name__ == "__main__":
