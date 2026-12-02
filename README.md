@@ -1,15 +1,18 @@
 # Menjalankan Program
-## CLI
-```
-python -m cli.main
-```
 
-## Web
+> [!TIP]
+> ### 🖥️ Mode CLI (Terminal)
+> Jalankan perintah berikut dari folder utama (`Project/`):
+> ```bash
+> python -m cli.main
+> ```
 
-```
-cd Web
-python manage.py runserver
-```
+> [!NOTE]
+> ### 🌐 Mode Web (Django)
+> Jalankan server lokal dengan perintah berikut, lalu buka `http://127.0.0.1:8000/` di browser:
+> ```bash
+> python web/manage.py runserver
+> ```
 
 ---
 
