@@ -11,15 +11,15 @@ Daftar berikut berisi seluruh aset gambar (.png) bergaya *pixel art* yang diguna
 *   `kertasPlayer.png` — Aset tangan player mengeluarkan isyarat kertas.
 
 ### 🤖 Tangan CPU
-*   `guntingCPU.png` — Aset tangan CPU mengeluarkan isyarat gunting.
-*   `batuCPU.png` — Aset tangan CPU mengeluarkan isyarat batu.
-*   `kertasCPU.png` — Aset tangan CPU mengeluarkan isyarat kertas.
+*   `guntingBot.png` — Aset tangan CPU mengeluarkan isyarat gunting.
+*   `batuBot.png` — Aset tangan CPU mengeluarkan isyarat batu.
+*   `kertasBot.png` — Aset tangan CPU mengeluarkan isyarat kertas.
 
 ### ⏳ Tangan StandBy & Pra ATTACK
 *   `idlePlayer.png` — Posisi tangan standby/diam milik player.
-*   `idleCPU.png` — Posisi tangan standby/diam milik CPU.
+*   `idleBot.png` — Posisi tangan standby/diam milik CPU.
 *   `praAttackPlayer.png` — Posisi tangan ancang-ancang ancaman/genggaman milik player sebelum memukul.
-*   `praAttackCPU.png` — Posisi tangan ancang-ancang ancaman/genggaman milik CPU sebelum memukul.
+*   `praAttackBot.png` — Posisi tangan ancang-ancang ancaman/genggaman milik CPU sebelum memukul.
 
 ### 🖼️ Element Halaman Utama
 *   `guntingbatukertasMainMenu.png` — Logo/Judul utama game di menu depan.
@@ -37,7 +37,7 @@ Daftar berikut berisi seluruh aset gambar (.png) bergaya *pixel art* yang diguna
 
 ### ⚔️ Permainan
 *   `healthBarPlayer.png` — Indikator nyawa/sisa HP milik player (bentuk pixel heart).
-*   `healthBarCPU.png` — Indikator nyawa/sisa HP milik CPU.
+*   `healthBarBot.png` — Indikator nyawa/sisa HP milik CPU.
 *   `menang.png` — Tampilan grafis/banner ketika player memenangkan babak.
 *   `kalah.png` — Tampilan grafis/banner ketika player kalah dalam babak.
 *   `seri.png` — Tampilan grafis/banner ketika hasil pertandingan seimbang/draw.
