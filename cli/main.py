@@ -1,4 +1,9 @@
 import random
+import sys                                          # direktori root agar bisa import file core/damage.py
+from pathlib import Path
+ROOT_DIR = Path(__file__).resolve().parent.parent   # ambil direktori root (folder proyek)
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 from core.damage import Damage  # mengambil class Damage dari Damage.py
 from core.leveling import Leveling
 

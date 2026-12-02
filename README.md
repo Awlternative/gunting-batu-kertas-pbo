@@ -1,15 +1,18 @@
 # Menjalankan Program
-## CLI
-```
-python -m cli.main
-```
 
-## Web
+> [!TIP]
+> ### 🖥️ Mode CLI (Terminal)
+> Jalankan perintah berikut dari folder utama (`Project/`):
+> ```bash
+> python -m cli.main
+> ```
 
-```
-cd Web
-python manage.py runserver
-```
+> [!NOTE]
+> ### 🌐 Mode Web (Django)
+> Jalankan server lokal dengan perintah berikut, lalu buka `http://127.0.0.1:8000/` di browser:
+> ```bash
+> python web/manage.py runserver
+> ```
 
 ---
 
@@ -51,8 +54,8 @@ Guna mengintegrasikan prinsip PBO dan membagi beban 6 orang pada proyek ini, tim
   - *Fokus:* Membuat tampilan halaman web mengikuti desain ui/ux
 
 - **Rionaldi Adiguna Jaya**
-  - *Peran: Debugging & Requirement Analysis Django
-  - *Fokus: Membuat gambaran tentang rancangan awal, mencari celah dan melakukan perbaikan langsung pada Django
+  - *Peran*: Debugging & Requirement Analysis Django
+  - *Fokus*: Membuat gambaran tentang rancangan awal (flowchart), mencari celah dan melakukan perbaikan langsung pada Django
 
 ---
 
