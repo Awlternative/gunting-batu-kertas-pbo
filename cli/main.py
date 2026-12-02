@@ -25,13 +25,13 @@ def hp_str(label, hp, maks, warna=MERAH):
     return f"{w(label, warna, True)} [{w('█' * isi + '░' * (10 - isi), warna)}] {w(f'{hp}/{maks}', warna, True)}"
 
 class GameGBK:
-    def __init__(self):
-        self.level = 1
+    def __init__(self):  ##Levelingnya belum memakai yang di core/leveling, masih di bawaan main.py
+        self.level = 1 ### INI memakai self.leveling dari core.leveling, seperti di branch integrasi-leveling
         self.player, self.bot = Damage(2), Damage(1)
         self.mulai_level()
 
     def mulai_level(self):
-        self.hp_max_p, self.hp_max_b = 100, min(100 + 2 * (self.level - 1), 100)
+        self.hp_max_p, self.hp_max_b = 10, min(10 + 2 * (self.level - 1), 100)
         self.hp_p, self.hp_b = self.hp_max_p, self.hp_max_b
         self.player.naik_level(min(2 + (self.level - 1), 10))
         self.player.kalah()
@@ -91,6 +91,8 @@ class GameGBK:
                 print(w(f"\nLevel {self.level} selesai! Naik level!", HIJAU, True))
                 self.level += 1
                 self.mulai_level()
+            # ELSE TIDAK ADA 
+            # Variabel masih disingkat, buat agar lebih jelas seperti self.hp_bot
 
             input("Tekan Enter untuk ronde berikutnya...")
             bersih()
