@@ -15,7 +15,7 @@ class GameGBK:
             'b': 'batu',
             'k': 'kertas'
         }
-        self.leveling = Leveling() 
+        self.leveling = Leveling()  memakai core/leveling
         self.player = Damage(base_atk=self.leveling.atk_player()) 
         self.bot = Damage(base_atk=2)
         self.mulai_level()
