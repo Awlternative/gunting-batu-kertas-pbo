@@ -51,8 +51,8 @@ Guna mengintegrasikan prinsip PBO dan membagi beban 6 orang pada proyek ini, tim
   - *Fokus:* Membuat tampilan halaman web mengikuti desain ui/ux
 
 - **Rionaldi Adiguna Jaya**
-  - *Peran: Debugging & Requirement Analysis Django
-  - *Fokus: Membuat gambaran tentang rancangan awal, mencari celah dan melakukan perbaikan langsung pada Django
+  - *Peran*: Debugging & Requirement Analysis Django
+  - *Fokus*: Membuat gambaran tentang rancangan awal (flowchart), mencari celah dan melakukan perbaikan langsung pada Django
 
 ---
 
