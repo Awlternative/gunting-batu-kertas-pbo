@@ -23,15 +23,12 @@
 - **Mata Kuliah:** Pemrograman Berorientasi Objek (PBO)
 - **Bahasa & Framework:** Python 3.x & Django Framework
 - **Output:** 
-  1. Aplikasi Rock-Paper-Scissors (RPS) berbasis Console/Terminal (Pure OOP)
+  1. Aplikasi Rock-Paper-Scissors (RPS) berbasis Console/Terminal (Pure OOP) **(+-70%)**
   2. Aplikasi Rock-Paper-Scissors berbasis Web dengan Django UI
 
 ---
 
-## 👥 Tim & Pembagian Peran (6 Anggota)
-
-Guna mengintegrasikan prinsip PBO dan membagi beban 6 orang pada proyek ini, tim dibagi menjadi **3 Fokus Utamanya**:
-
+## 👥 Tim & Pembagian Peran (7 Anggota)
 ### 👑 Project Leader & Core Logic
 - **Muhammad Awla Ridhani (Ketua Tim)**
   - *Peran:* System Architect & Backend Lead
