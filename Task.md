@@ -8,9 +8,9 @@
 ## CLI
 
 1. Fundamental(4/4) ✅ 
-    - Memulai permainan dengan menampilkan keterangan
-    - Player memasukkan input pilihan
-    - Proses penentuan hasil 
+    - Memulai permainan dengan menampilkan keterangan ✅
+    - Player memasukkan input pilihan ✅
+    - Proses penentuan hasil ✅
     - Menampilkan hasil (Player Menang atau kalah)
 
 2. Combat System (1/4)
