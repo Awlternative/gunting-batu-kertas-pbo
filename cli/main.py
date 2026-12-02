@@ -1,5 +1,6 @@
 import random
 from core.damage import Damage  # mengambil class Damage dari Damage.py
+from core.leveling import Leveling
 
 
 class GameGBK:
@@ -9,17 +10,18 @@ class GameGBK:
             'b': 'batu',
             'k': 'kertas'
         }
-        self.level = 1
-        self.player = Damage(base_atk=2)   # damage & streak Player
-        self.bot = Damage(base_atk=2)      # damage & streak Bot
+        self.leveling = Leveling() 
+        self.player = Damage(base_atk=self.leveling.atk_player()) 
+        self.bot = Damage(base_atk=2)
         self.mulai_level()
 
     def mulai_level(self):
-        # Atur stat sesuai level
+        # 2. Ambil stat HP Bot & ATK Player langsung dari Leveling
         self.hp_player = 10
-        self.hp_bot = min(10 + 2 * (self.level - 1), 100)    # HP Bot +2 per level, maks 100
-        self.player.naik_level(min(2 + (self.level - 1), 10))  # ATK Player +1 per level, maks 10
-        print(f"\n--- LEVEL {self.level} ---")
+        self.hp_bot = self.leveling.hp_bot()               
+        self.player.naik_level(self.leveling.atk_player()) 
+        
+        print(f"\n--- LEVEL {self.leveling.level} ---")
         print(f"HP Kamu: {self.hp_player} | HP Bot: {self.hp_bot} | ATK Kamu: {self.player.base_atk}")
 
     def mulai(self):
@@ -61,6 +63,24 @@ class GameGBK:
                 print(f"Hasil: Kamu Kalah! Streak Bot {self.bot.streak}, damage {damage}")
 
             print(f"HP Kamu: {max(self.hp_player, 0)} | HP Bot: {max(self.hp_bot, 0)}")
+
+
+            # 3. Panggil method naik_level() atau reset_level() saat HP habis
+            if self.hp_bot <= 0:
+                print("Bot kalah! Naik level!")
+                self.leveling.naik_level()
+                self.mulai_level()
+                
+            elif self.hp_player <= 0:
+                print(f"GAME OVER! Kamu gugur di level {self.leveling.level}")
+                ulang = input("Mau ulang dari Level 1? (y/n): ").lower().strip()
+                if ulang == 'y':
+                    self.leveling.reset_level()
+                    self.player.kalah()  # Reset streak player jika ngulang
+                    self.bot.kalah()     # Reset streak bot
+                    self.mulai_level()
+                else:
+                    break
 
 
 
