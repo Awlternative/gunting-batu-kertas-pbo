@@ -1,4 +1,4 @@
-    class Damage:
+class Damage:
     def __init__(self, base_atk=2):
         self.base_atk = base_atk   # ATK dasar
         self.streak = 0            # kemenangan beruntun
