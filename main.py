@@ -50,31 +50,6 @@ class Leveling:
 
 
 
-## aturan permainan gunting batu kertas
-
-pilihan_cpu = ["gunting", "batu", "kertas"]
-
-
-def game(pemain, cpu, ronde):
-    pemain_lower = pemain.lower()
-    print(f"* CPU --> {cpu}")
-    print(f"* Anda --> {pemain_lower}")
-
-    if pemain_lower == cpu:
-        print(f"Ronde ke-{ronde}, Hasilnya: Seimbang")
-        return "imbang"
-    elif (
-        (pemain_lower == "gunting" and cpu == "kertas")
-        or (pemain_lower == "kertas" and cpu == "batu")
-        or (pemain_lower == "batu" and cpu == "gunting")
-    ):
-        print(f"Ronde ke-{ronde}, Anda Menang")
-        return "menang"
-    else:
-        print(f"Ronde ke-{ronde}, Anda kalah")
-        return "kalah"
-    
-
 
 
 
@@ -128,10 +103,10 @@ class Scoreboard:
 
 
 
-
 ## Jalan permainan, perulangan ronde, clear CLI
 import os
 import random
+from rules import game, pilihan
 
 
 def bersih_layar():
@@ -164,22 +139,24 @@ def mulai_permainan():
                 f"Streak CPU: {status['streak_bot']}"
             )
 
-            pilihan = input("Masukkan pilihan anda (gunting/batu/kertas) atau 'keluar' : ").lower().strip()
 
-            if pilihan == "keluar":
+            player = input("Masukkan pilihan anda (gunting/batu/kertas) atau 'keluar' : ").lower().strip()
+
+            if player == "keluar":
                 print(f"\nPermainan dihentikan di Level {leveling.level}.")
                 scoreboard.tampilkan_level()
                 scoreboard.tampilkan_total()
                 return
+            else:
+                bot = random.choice(pilihan)
+                ronde += 1
+                hasil = game(player, bot, ronde)
 
-            if pilihan not in pilihan_cpu:
-                print("Tidak ada pilihan lainnya")
-                continue
-
-            ronde += 1
-            cpu = random.choice(pilihan_cpu)
-            hasil = game(pilihan, cpu, ronde)
-            scoreboard.catat_hasil(hasil)
+                if hasil == "Invalid":
+                    ronde -= 1
+                    continue
+                else:
+                    scoreboard.catat_hasil(hasil)
 
             if hasil == "menang":
                 dmg = leveling.hitung_damage(status["atk_player"], status["streak_player"])
