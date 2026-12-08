@@ -1,0 +1,1 @@
+# pindah aturan permainan gunting batu kertas
