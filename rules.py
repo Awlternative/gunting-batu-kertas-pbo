@@ -1,5 +1,3 @@
-import random
-
 pilihan = ["gunting", "batu", "kertas"]
 
 
@@ -16,7 +14,7 @@ def game(player, bot, ronde):
 
         if player == bot:
             print(f"Ronde ke-{ronde}, Hasilnya: Seimbang")
-            return "imbang"
+            return "seimbang"
         elif (
             (player == "gunting" and bot == "kertas")
             or (player == "kertas" and bot == "batu")
