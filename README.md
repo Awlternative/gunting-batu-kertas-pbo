@@ -4,7 +4,7 @@
 > ### Mode CLI (Terminal)
 > Jalankan perintah berikut dari folder utama (`Project/`):
 > ```bash
-> python -m cli.main
+> python -m main
 > ```
 
 # Roadmap & Pembagian Tugas Projek PBO: Gunting Batu Kertas Turn-Based RPG
