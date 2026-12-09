@@ -1,6 +1,6 @@
 
 # Mengimpor fungsi dan class dari dua file berbeda
-from game_logic import acak_pilihan_bot, cek_pemenang, pilihan_valid
+from backup.testing.game_logic import acak_pilihan_bot, cek_pemenang, pilihan_valid
 from leveling import SistemLevel
 
 player_stats = SistemLevel()

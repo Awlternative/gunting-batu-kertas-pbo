@@ -1,4 +1,3 @@
-# pindah aturan permainan gunting batu kertas
 import random
 
 pilihan = ["gunting", "batu", "kertas"]
