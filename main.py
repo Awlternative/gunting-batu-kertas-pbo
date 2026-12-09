@@ -1,60 +1,3 @@
-## Leveling: input level, status player & bot
-
-class Leveling:
-    def __init__(self):
-        self.level = 1
-        self.maks_level = 1
-
-    def atur_jumlah_level(self):
-        while True:
-            try:
-                jumlah = int(input("Masukkan jumlah level yang ingin dimainkan : "))
-                if jumlah > 0:
-                    self.maks_level = jumlah
-                    break
-                print("Jumlah level minimal 1.")
-            except ValueError:
-                print("Masukkan angka yang valid.")
-
-    def buat_status_level(self):
-        hp_player = 20
-        hp_bot = min(20 + 10 * (self.level - 1), 150)
-        atk_player = min(5 + (self.level - 1), 10)
-        atk_bot = 2
-
-        return {
-            "hp_player": hp_player,
-            "hp_max_player": hp_player,
-            "hp_bot": hp_bot,
-            "hp_max_bot": hp_bot,
-            "atk_player": atk_player,
-            "atk_bot": atk_bot,
-            "streak_player": 0,
-            "streak_bot": 0,
-        }
-
-    def hitung_damage(self, base_atk, streak):
-        # Menggandakan damage 2 kali lipat tiap menang beruntun (1x, 2x, 4x, 8x, ...)
-        return base_atk * (2 ** streak)
-
-    def naik_level(self):
-        self.level += 1
-
-    def reset_level(self):
-        self.level = 1
-
-    def sudah_tamat(self):
-        return self.level > self.maks_level
-    
-
-
-
-
-
-
-
-
-
 ## Penghitung skor kalah, menang & seimbang
 
 class Scoreboard:
@@ -107,6 +50,7 @@ class Scoreboard:
 import os
 import random
 from rules import game, pilihan
+from leveling import Leveling
 
 
 def bersih_layar():
