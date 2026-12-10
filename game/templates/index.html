@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Gunting Batu Kertas</title>
+</head>
+<body>
+    <h1>=== GAME GUNTING BATU KERTAS ===</h1>
+
+    {# Hasil ronde yang baru dimainkan #}
+    {% if pilihan_player and pilihan_player != "keluar" %}
+        {% if hasil_ronde == "Invalid" %}
+            <p>Pilihan '{{ pilihan_player }}' Invalid. Pilih antara gunting, batu, dan kertas!</p>
+            <p>Hasil seri! Tidak ada damage yang masuk.</p>
+        {% else %}
+            <p>* Bot --&gt; {{ pilihan_bot }}</p>
+            <p>* Anda --&gt; {{ pilihan_player }}</p>
+            {% if hasil_ronde == "menang" %}
+                <p>Ronde ke-{{ nomor_ronde }}, Anda Menang</p>
+                <p>Serangan Anda masuk! Damage -{{ total_damage }} ke BOT</p>
+            {% elif hasil_ronde == "kalah" %}
+                <p>Ronde ke-{{ nomor_ronde }}, Anda kalah</p>
+                <p>Serangan BOT masuk! Damage -{{ total_damage }} ke Anda</p>
+            {% else %}
+                <p>Ronde ke-{{ nomor_ronde }}, Hasilnya: Seimbang</p>
+                <p>Hasil seri! Tidak ada damage yang masuk.</p>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+
+    {# Halaman ditentukan dari keadaan permainan #}
+    {% if pilihan_player == "keluar" %}
+        <p>Permainan dihentikan di Level {{ leveling.level }}.</p>
+        <p>{{ scoreboard.tampilkan_level }}</p>
+        <p>{{ scoreboard.tampilkan_total }}</p>
+        <a href="">Main lagi</a>
+
+    {% elif konfirmasi_ulang and konfirmasi_ulang != "y" %}
+        <p>Terima kasih sudah bermain!</p>
+        <a href="">Main lagi</a>
+
+    {% elif leveling.maks_level == 0 %}
+        <form method="post">
+            {% csrf_token %}
+            {% if jumlah %}
+                <p>Jumlah level harus berupa angka diatas 0.</p>
+            {% endif %}
+            <label>Masukkan jumlah level yang ingin dimainkan :
+                <input type="text" name="jumlah" required>
+            </label>
+            <button type="submit">Mulai</button>
+        </form>
+
+    {% elif leveling.sudah_tamat %}
+        <p>Selamat! Anda telah menyelesaikan semua level!</p>
+        <p>{{ scoreboard.tampilkan_total }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" name="konfirmasi_ulang" value="y">Main lagi</button>
+        </form>
+
+    {% elif status_level.hp_player <= 0 %}
+        <p>GAME OVER di Level {{ leveling.level }}!</p>
+        <p>{{ scoreboard.tampilkan_level }}</p>
+        <p>{{ scoreboard.tampilkan_total }}</p>
+        <p>Apakah anda ingin mengulang dari Level 1?</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" name="konfirmasi_ulang" value="y">Ya</button>
+            <button type="submit" name="konfirmasi_ulang" value="n">Tidak</button>
+        </form>
+
+    {% elif status_level.hp_bot <= 0 %}
+        <p>Level {{ leveling.level }} selesai! Anda menang di level ini!</p>
+        <p>{{ scoreboard.tampilkan_level }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit">Lanjutkan</button>
+        </form>
+
+    {% else %}
+    {% endif %}

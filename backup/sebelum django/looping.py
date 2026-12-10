@@ -45,10 +45,6 @@ def mulai_permainan():
                 scoreboard.tampilkan_total()
                 return
 
-            if pilihan_player not in pilihan:
-                print("Tidak ada pilihan lainnya.")
-                continue
-
             nomor_ronde += 1
             pilihan_bot = random.choice(pilihan)
             hasil_ronde = game(pilihan_player, pilihan_bot, nomor_ronde)
