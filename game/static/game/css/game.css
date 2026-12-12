@@ -186,10 +186,11 @@ body {
 
 .transition-bg {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  top: 50%;
+  left: 0;
+  width: 100%;              /* pita selebar layar */
+  height: auto;             /* tinggi mengikuti rasio asli gambar */
+  transform: translateY(-50%);
 }
 
 .transition-text {
