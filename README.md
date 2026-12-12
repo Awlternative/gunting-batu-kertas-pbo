@@ -1,7 +1,7 @@
 # Gunting Batu Kertas: Turn-Based RPG
 
 > [!NOTE]
-> **Catatan Aset Visual:** Game ini menggunakan aset grafis hasil generate AI serta parodi lukisan klasik *The Creation of Adam* (Public Domain). Detail lengkap dapat dibaca pada bagian [Catatan Aset & Hak Cipta](#️-catatan-aset--hak-cipta-assets--copyright-disclaimer) di bagian bawah.
+> **Catatan Aset Visual:** Game ini menggunakan aset grafis hasil generate AI, parodi lukisan klasik *The Creation of Adam* (Public Domain), serta font freeware *SF Pixelate*. Detail lengkap dapat dibaca pada bagian [Catatan Aset & Hak Cipta](#️-catatan-aset--hak-cipta-assets--copyright-disclaimer) di bagian bawah.
 
 ## Informasi Proyek
 - **Mata Kuliah:** Pemrograman Berorientasi Objek (PBO)
@@ -53,6 +53,17 @@
 3. **Lisensi Kode Proyek**
    Kode sumber (*source code*) dalam repositori ini dikembangkan oleh tim kami untuk keperluan pembelajaran mata kuliah Pemrograman Berorientasi Objek (PBO). Silakan cantumkan kredit apabila ingin menggunakan atau memodifikasi kode ini.
 
+4. **Font (*SF Pixelate*)**
+   Game ini menggunakan font **SF Pixelate** dari **SHYFONTS** (`shyfonts.com`) yang berstatus **freeware**. Font ini **bukan karya tim kami** dan seluruh hak ciptanya tetap dimiliki oleh pembuatnya. Paket font disimpan utuh beserta dokumentasi aslinya di `game/static/game/fonts/sf_pixelate/`.
+
+   > [!WARNING]
+   > Ketentuan penggunaan font sesuai dokumentasi asli SHYFONTS:
+   > - Font **tidak boleh dijual**, dan paketnya tidak boleh disertakan sebagai bagian dari produk atau kompilasi lain.
+   > - Font **tidak boleh diganti namanya, diedit, atau dibuat variasinya** (termasuk dikonversi atau di-*subset*). Jangan ubah file font di folder tersebut.
+   > - Jika paket font dibagikan ulang, **seluruh font dan dokumentasi aslinya harus ikut disertakan** dan hanya boleh dibagikan secara gratis melalui internet.
+   > - Font disediakan *"as is"* tanpa garansi. Penggunaannya menjadi tanggung jawab pengguna.
+   > - Dokumentasi asli tidak menyebut penggunaan komersial. Jika proyek ini dikembangkan untuk tujuan komersial, hubungi SHYFONTS (`info@shyfonts.com`) terlebih dahulu.
+
 ---
 
 ### 🇬🇧 English
@@ -64,3 +75,14 @@
 
 3. **Project Source Code License**
    The source code in this repository was developed by our team for Object-Oriented Programming (OOP) coursework. Please provide proper credit if you wish to use or modify this code.
+
+4. **Font (*SF Pixelate*)**
+   This game uses the **SF Pixelate** font by **SHYFONTS** (`shyfonts.com`), distributed as **freeware**. The font is **not our work** and all rights remain with its creator. The font package is kept intact, together with its original documentation, in `game/static/game/fonts/sf_pixelate/`.
+
+   > [!WARNING]
+   > Terms of use according to the original SHYFONTS documentation:
+   > - The font **may not be sold**, and the package may not be included as part of another product or compilation.
+   > - The font **may not be renamed, edited, or modified into alternate variations** (including conversion or subsetting). Do not alter the font files in that folder.
+   > - If the font package is redistributed, **all fonts and the original documentation must be included**, and it may only be shared for free via the Internet.
+   > - The font is provided *"as is"* with no warranty. Use is at your own risk.
+   > - The original documentation does not mention commercial use. If this project is developed for commercial purposes, contact SHYFONTS (`info@shyfonts.com`) first.
