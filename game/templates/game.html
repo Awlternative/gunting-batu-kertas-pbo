@@ -1,94 +1,392 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <title>Game Gunting Batu Kertas</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gunting Batu Kertas</title>
+  <link rel="stylesheet" href="{% static 'game/css/game.css' %}">
 </head>
+
 <body>
-    <h1>=== GAME GUNTING BATU KERTAS ===</h1>
 
-    {# Hasil ronde yang baru dimainkan #}
-    {% if pilihan_player and pilihan_player != "keluar" %}
-        {% if hasil_ronde == "Invalid" %}
-            <p>Pilihan '{{ pilihan_player }}' Invalid. Pilih antara gunting, batu, dan kertas!</p>
-            <p>Hasil seri! Tidak ada damage yang masuk.</p>
-        {% else %}
-            <p>* Bot --&gt; {{ pilihan_bot }}</p>
-            <p>* Anda --&gt; {{ pilihan_player }}</p>
-            {% if hasil_ronde == "menang" %}
-                <p>Ronde ke-{{ nomor_ronde }}, Anda Menang</p>
-                <p>Serangan Anda masuk! Damage -{{ total_damage }} ke BOT</p>
-            {% elif hasil_ronde == "kalah" %}
-                <p>Ronde ke-{{ nomor_ronde }}, Anda kalah</p>
-                <p>Serangan BOT masuk! Damage -{{ total_damage }} ke Anda</p>
-            {% else %}
-                <p>Ronde ke-{{ nomor_ronde }}, Hasilnya: Seimbang</p>
-                <p>Hasil seri! Tidak ada damage yang masuk.</p>
-            {% endif %}
-        {% endif %}
-    {% endif %}
+  <!-- ============ 1. MAIN MENU ============ -->
+  <section id="screen-menu" class="screen active" data-screen="menu">
+    <img class="menu-art"
+         src="{% static 'game/img/guntingbatukertasMainMenu.png' %}"
+         alt="Gunting Batu Kertas">
 
-    {# Halaman ditentukan dari keadaan permainan #}
-    {% if pilihan_player == "keluar" %}
-        <p>Permainan dihentikan di Level {{ leveling.level }}.</p>
-        <p>{{ scoreboard.tampilkan_level }}</p>
-        <p>{{ scoreboard.tampilkan_total }}</p>
-        <a href="">Main lagi</a>
+    <!-- Placeholder tombol Credits (halaman Credits belum dibuat) -->
+    <button id="btn-credits" class="btn-credits" type="button" aria-label="Credits">
+      <img src="{% static 'game/img/creditsButton.png' %}" alt="Credits">
+    </button>
 
-    {% elif konfirmasi_ulang and konfirmasi_ulang != "y" %}
-        <p>Terima kasih sudah bermain!</p>
-        <a href="">Main lagi</a>
+    <img class="start-hint"
+         src="{% static 'game/img/klikUntukMulai.png' %}"
+         alt="Klik di mana saja untuk mulai">
+  </section>
 
-    {% elif leveling.maks_level == 0 %}
-        <form method="post">
-            {% csrf_token %}
-            {% if jumlah %}
-                <p>Jumlah level harus berupa angka diatas 0.</p>
-            {% endif %}
-            <label>Masukkan jumlah level yang ingin dimainkan :
-                <input type="text" name="jumlah" required>
-            </label>
-            <button type="submit">Mulai</button>
-        </form>
+  <!-- ============ 2. CREDITS (belum dibuat) ============ -->
+  <!-- <section id="screen-credits" class="screen" data-screen="credits"></section> -->
 
-    {% elif leveling.sudah_tamat %}
-        <p>Selamat! Anda telah menyelesaikan semua level!</p>
-        <p>{{ scoreboard.tampilkan_total }}</p>
-        <form method="post">
-            {% csrf_token %}
-            <button type="submit" name="konfirmasi_ulang" value="y">Main lagi</button>
-        </form>
+  <!-- ============ 3. INPUT JUMLAH LEVEL ============ -->
+  <section id="screen-input" class="screen" data-screen="input">
+    <h1 class="input-title">MASUKKAN JUMLAH LEVEL YANG DIINGINKAN</h1>
 
-    {% elif status_level.hp_player <= 0 %}
-        <p>GAME OVER di Level {{ leveling.level }}!</p>
-        <p>{{ scoreboard.tampilkan_level }}</p>
-        <p>{{ scoreboard.tampilkan_total }}</p>
-        <p>Apakah anda ingin mengulang dari Level 1?</p>
-        <form method="post">
-            {% csrf_token %}
-            <button type="submit" name="konfirmasi_ulang" value="y">Ya</button>
-            <button type="submit" name="konfirmasi_ulang" value="n">Tidak</button>
-        </form>
+    <input id="level-input" type="number" inputmode="numeric"
+           min="1" step="1" placeholder="X" autocomplete="off">
+    <p id="input-error" class="input-error" role="alert"></p>
 
-    {% elif status_level.hp_bot <= 0 %}
-        <p>Level {{ leveling.level }} selesai! Anda menang di level ini!</p>
-        <p>{{ scoreboard.tampilkan_level }}</p>
-        <form method="post">
-            {% csrf_token %}
-            <button type="submit">Lanjutkan</button>
-        </form>
+    <button id="btn-start" class="btn-start" type="button" aria-label="Start">
+      <img src="{% static 'game/img/startButton.png' %}" alt="Start">
+    </button>
+  </section>
 
-    {% else %}
-        <h2>=== LEVEL {{ leveling.level }} / {{ leveling.maks_level }} ===</h2>
-        <p>HP Anda : {{ status_level.hp_player }}/{{ status_level.hp_max_player }} | ATK: {{ status_level.atk_player }} | Streak: {{ status_level.streak_player }}</p>
-        <p>HP BOT  : {{ status_level.hp_bot }}/{{ status_level.hp_max_bot }} | Streak BOT: {{ status_level.streak_bot }}</p>
-        <form method="post">
-            {% csrf_token %}
-            <button type="submit" name="pilihan_player" value="gunting">Gunting</button>
-            <button type="submit" name="pilihan_player" value="batu">Batu</button>
-            <button type="submit" name="pilihan_player" value="kertas">Kertas</button>
-            <button type="submit" name="pilihan_player" value="keluar">Keluar</button>
-        </form>
-    {% endif %}
+  <!-- ============ 4. TRANSISI LEVEL ============ -->
+  <section id="screen-transition" class="screen" data-screen="transition">
+    <div class="transition-panel">
+      <img class="transition-bg"
+           src="{% static 'game/img/backgroundLevel.png' %}"
+           alt="">
+      <h2 id="transition-text" class="transition-text">LEVEL 1</h2>
+    </div>
+  </section>
+
+  <!-- ============ 5. LAYAR PERMAINAN ============ -->
+  <section id="screen-game" class="screen" data-screen="game">
+
+    <!-- Health bar pemain (gambar sudah memuat heart + tulisan PLAYER) -->
+    <div class="hp hp-player">
+      <img class="hp-img" src="{% static 'game/img/healthBarPlayer.png' %}" alt="Player">
+      <span id="hp-player" class="hp-value">10</span>
+    </div>
+
+    <!-- Health bar bot (gambar sudah memuat heart + tulisan BOT) -->
+    <div class="hp hp-bot">
+      <img class="hp-img" src="{% static 'game/img/healthBarBot.png' %}" alt="Bot">
+      <span id="hp-bot" class="hp-value">10</span>
+    </div>
+
+    <!-- Hasil ronde: menang.png / kalah.png / seri.png -->
+    <img id="round-result" class="round-result" src="" alt="">
+
+    <!-- Arena tangan -->
+    <div id="arena" class="arena">
+      <img id="hand-player" class="hand hand-player"
+           src="{% static 'game/img/idlePlayer.png' %}" alt="Tangan kamu">
+      <img id="hand-bot" class="hand hand-bot"
+           src="{% static 'game/img/idleBot.png' %}" alt="Tangan CPU">
+    </div>
+
+    <!-- 3 tombol input (bisa klik atau keyboard A / W / D) -->
+    <div class="controls">
+      <button class="ctrl" type="button" data-key="a" data-move="kertas" aria-label="Kertas (A)">
+        <img src="{% static 'game/img/kertasButton.png' %}" alt="Kertas (A)">
+      </button>
+      <button class="ctrl" type="button" data-key="w" data-move="batu" aria-label="Batu (W)">
+        <img src="{% static 'game/img/batuButton.png' %}" alt="Batu (W)">
+      </button>
+      <button class="ctrl" type="button" data-key="d" data-move="gunting" aria-label="Gunting (D)">
+        <img src="{% static 'game/img/guntingButton.png' %}" alt="Gunting (D)">
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ 6. LAYAR MENANG (semua level selesai) ============ -->
+  <section id="screen-win" class="screen end-screen" data-screen="win">
+    <div class="result-card">
+      <img class="result-art" src="{% static 'game/img/andaMenang.png' %}" alt="Anda menang!">
+      <div class="scoreboard-text">
+        <p>TOTAL KESELURUHAN YAITU:</p>
+        <p>MENANG - <span data-stat="win">0</span> KALI</p>
+        <p>KALAH - <span data-stat="lose">0</span> KALI</p>
+        <p>IMBANG - <span data-stat="draw">0</span> KALI</p>
+      </div>
+      <button id="btn-back-menu" class="btn-end" type="button" aria-label="Kembali">
+        <img src="{% static 'game/img/kembaliButtonMenang.png' %}" alt="Kembali">
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ 7. LAYAR KALAH ============ -->
+  <section id="screen-lose" class="screen end-screen" data-screen="lose">
+    <div class="result-card">
+      <img class="result-art" src="{% static 'game/img/andaKalah.png' %}" alt="Anda kalah!">
+      <div class="scoreboard-text">
+        <p>TOTAL KESELURUHAN YAITU:</p>
+        <p>MENANG - <span data-stat="win">0</span> KALI</p>
+        <p>KALAH - <span data-stat="lose">0</span> KALI</p>
+        <p>IMBANG - <span data-stat="draw">0</span> KALI</p>
+      </div>
+      <button id="btn-retry" class="btn-end" type="button" aria-label="Coba lagi">
+        <img src="{% static 'game/img/cobalagiButtonKalah.png' %}" alt="Coba lagi">
+      </button>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ===== Konfigurasi =====
+      const MAX_HP        = 10;
+      const TRANSITION_MS = 2800;   // samakan dengan durasi pixel-slide di CSS
+      const SHAKE_MS      = 700;    // lama tangan mengocok
+      const REVEAL_MS     = 1200;   // lama hasil ronde ditampilkan
+
+      // Gambar tangan. Tahap: 1) idle -> 2) satsitsut -> 3) pilihan
+      const IMG = "{% static 'game/img/' %}";
+      const HAND = {
+        player: {
+          idle:      IMG + "idlePlayer.png",
+          satsitsut: IMG + "satsitsutPlayer.png",
+          kertas:    IMG + "kertasPlayer.png",
+          batu:      IMG + "batuPlayer.png",
+          gunting:   IMG + "guntingPlayer.png"
+        },
+        bot: {
+          idle:      IMG + "idleBot.png",
+          satsitsut: IMG + "satsitsutPlayer.png",   // belum ada satsitsutBot.png -> pakai milik player & dicerminkan
+          kertas:    IMG + "kertasBot.png",
+          batu:      IMG + "batuBot.png",
+          gunting:   IMG + "guntingBot.png"
+        }
+      };
+      const RESULT_IMG = {
+        win:  IMG + "menang.png",
+        lose: IMG + "kalah.png",
+        draw: IMG + "seri.png"
+      };
+      const KEY_TO_MOVE = { a: "kertas", w: "batu", d: "gunting" };
+      const BEATS = { kertas: "batu", batu: "gunting", gunting: "kertas" };  // kunci menang lawan nilai
+
+      // ===== State =====
+      const state = {
+        targetLevel: 0,
+        currentLevel: 0,
+        playerHp: MAX_HP,
+        botHp: MAX_HP,
+        busy: false,       // true saat ronde berjalan (input dikunci)
+        stats: { win: 0, lose: 0, draw: 0 }   // total keseluruhan untuk scoreboard
+      };
+
+      // ===== Elemen =====
+      const el = {
+        hpPlayer:   document.getElementById("hp-player"),
+        hpBot:      document.getElementById("hp-bot"),
+        result:     document.getElementById("round-result"),
+        arena:      document.getElementById("arena"),
+        handPlayer: document.getElementById("hand-player"),
+        handBot:    document.getElementById("hand-bot"),
+        ctrls:      document.querySelectorAll(".ctrl"),
+        levelInput: document.getElementById("level-input"),
+        error:      document.getElementById("input-error")
+      };
+
+      // ===== Navigasi layar =====
+      function showScreen(name) {
+        document.querySelectorAll(".screen").forEach(function (s) {
+          s.classList.toggle("active", s.dataset.screen === name);
+        });
+      }
+      function isGameActive() {
+        return document.getElementById("screen-game").classList.contains("active");
+      }
+
+      // ===== 1. Main Menu -> Input Level =====
+      document.getElementById("screen-menu").addEventListener("click", function () {
+        showScreen("input");
+        el.levelInput.focus();
+      });
+      document.getElementById("btn-credits").addEventListener("click", function (e) {
+        e.stopPropagation();   // TODO: halaman Credits
+      });
+
+      // ===== 3. Input Level =====
+      function submitLevel() {
+        const value = parseInt(el.levelInput.value, 10);
+        if (!Number.isInteger(value) || value < 1) {
+          el.error.textContent = "Masukkan angka minimal 1";
+          return;
+        }
+        el.error.textContent = "";
+        state.targetLevel = value;
+        state.currentLevel = 0;
+        resetStats();
+        nextLevel();
+      }
+      document.getElementById("btn-start").addEventListener("click", submitLevel);
+      el.levelInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") submitLevel();
+      });
+
+      // ===== 4. Transisi Level =====
+      function showTransition(level) {
+        const screen = document.getElementById("screen-transition");
+        document.getElementById("transition-text").textContent = "LEVEL " + level;
+
+        screen.classList.remove("playing");
+        showScreen("transition");
+        void screen.offsetWidth;          // paksa animasi mulai ulang
+        screen.classList.add("playing");
+
+        setTimeout(function () {
+          startLevel(level);
+        }, TRANSITION_MS);
+      }
+
+      function nextLevel() {
+        if (state.currentLevel >= state.targetLevel) {
+          renderStats();
+          showScreen("win");          // semua level selesai
+          return;
+        }
+        state.currentLevel += 1;
+        showTransition(state.currentLevel);
+      }
+
+      // ===== 5. Permainan =====
+      function renderHp() {
+        el.hpPlayer.textContent = state.playerHp;   // angka dinamis di dalam heart
+        el.hpBot.textContent = state.botHp;
+      }
+
+      function setHands(playerPose, botPose) {
+        el.handPlayer.src = HAND.player[playerPose];
+        el.handBot.src = HAND.bot[botPose];
+        // satsitsutBot belum ada: cerminkan gambar player lewat CSS
+        el.handBot.classList.toggle("flip", botPose === "satsitsut");
+      }
+
+      function resetHands() {
+        setHands("idle", "idle");   // tahap 1: idle
+      }
+
+      function showResult(type) {
+        el.result.src = RESULT_IMG[type];
+        el.result.classList.add("show");
+      }
+      function hideResult() {
+        el.result.classList.remove("show");
+      }
+
+      function renderStats() {
+        document.querySelectorAll("[data-stat]").forEach(function (node) {
+          node.textContent = state.stats[node.dataset.stat];
+        });
+      }
+
+      function resetStats() {
+        state.stats = { win: 0, lose: 0, draw: 0 };
+        renderStats();
+      }
+
+      function startLevel(level) {
+        state.playerHp = MAX_HP;
+        state.botHp = MAX_HP;
+        state.busy = false;
+        renderHp();
+        resetHands();
+        hideResult();
+        showScreen("game");
+      }
+
+      function pressEffect(btn) {
+        btn.classList.add("pressed");
+        setTimeout(function () { btn.classList.remove("pressed"); }, SHAKE_MS + REVEAL_MS);
+      }
+
+      function judge(player, bot) {
+        if (player === bot) return "draw";
+        return BEATS[player] === bot ? "win" : "lose";
+      }
+
+      function playRound(playerMove, btn) {
+        if (state.busy) return;
+        state.busy = true;
+        hideResult();
+        if (btn) pressEffect(btn);
+
+        const botMove = ["kertas", "batu", "gunting"][Math.floor(Math.random() * 3)];
+
+        // Tahap 2: satsitsut (kedua tangan mengocok)
+        setHands("satsitsut", "satsitsut");
+        el.arena.classList.add("shaking");
+
+        setTimeout(function () {
+          el.arena.classList.remove("shaking");
+
+          // Tahap 3: langsung tampil pilihan gunting / batu / kertas
+          setHands(playerMove, botMove);
+
+          const result = judge(playerMove, botMove);
+          state.stats[result] += 1;
+          if (result === "win")  state.botHp    = Math.max(0, state.botHp - 1);
+          if (result === "lose") state.playerHp = Math.max(0, state.playerHp - 1);
+          renderHp();
+          showResult(result);
+
+          // Fase 3: cek akhir level / lanjut ronde
+          setTimeout(function () {
+            hideResult();
+            if (state.botHp <= 0) { nextLevel(); return; }                // menang level
+            if (state.playerHp <= 0) { renderStats(); showScreen("lose"); return; }   // kalah
+            resetHands();
+            state.busy = false;
+          }, REVEAL_MS);
+        }, SHAKE_MS);
+      }
+
+      // Layar MENANG: kembali ke menu awal
+      document.getElementById("btn-back-menu").addEventListener("click", function () {
+        state.currentLevel = 0;
+        state.targetLevel = 0;
+        el.levelInput.value = "";
+        resetStats();
+        showScreen("menu");
+      });
+
+      // Layar KALAH: ulang game dari Level 1 (target level tetap sama)
+      document.getElementById("btn-retry").addEventListener("click", function () {
+        state.currentLevel = 0;
+        resetStats();
+        nextLevel();
+      });
+
+      // Klik tombol
+      el.ctrls.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          playRound(btn.dataset.move, btn);
+        });
+      });
+
+      // Keyboard: A = kertas, W = batu, D = gunting
+      document.addEventListener("keydown", function (e) {
+        if (!isGameActive() || e.repeat) return;
+        const move = KEY_TO_MOVE[e.key.toLowerCase()];
+        if (!move) return;
+        const btn = document.querySelector('.ctrl[data-move="' + move + '"]');
+        playRound(move, btn);
+      });
+
+      // ===== Layar menang/kalah: card dibuat sebesar mungkin sesuai rasio gambar =====
+      function fitResultCards() {
+        document.querySelectorAll(".result-card").forEach(function (card) {
+          const img = card.querySelector(".result-art");
+          if (!img.naturalWidth) return;
+          const ratio = img.naturalWidth / img.naturalHeight;
+          card.style.width = Math.min(window.innerWidth, window.innerHeight * ratio) + "px";
+        });
+      }
+      document.querySelectorAll(".result-art").forEach(function (img) {
+        img.addEventListener("load", fitResultCards);
+      });
+      window.addEventListener("resize", fitResultCards);
+      fitResultCards();
+
+      // ===== API untuk tahap berikutnya (pause, scoreboard, dll) =====
+      window.GBK = { state: state, showScreen: showScreen, onLevelWin: nextLevel };
+    })();
+  </script>
 </body>
 </html>
