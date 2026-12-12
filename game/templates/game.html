@@ -79,4 +79,16 @@
         </form>
 
     {% else %}
+        <h2>=== LEVEL {{ leveling.level }} / {{ leveling.maks_level }} ===</h2>
+        <p>HP Anda : {{ status_level.hp_player }}/{{ status_level.hp_max_player }} | ATK: {{ status_level.atk_player }} | Streak: {{ status_level.streak_player }}</p>
+        <p>HP BOT  : {{ status_level.hp_bot }}/{{ status_level.hp_max_bot }} | Streak BOT: {{ status_level.streak_bot }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" name="pilihan_player" value="gunting">Gunting</button>
+            <button type="submit" name="pilihan_player" value="batu">Batu</button>
+            <button type="submit" name="pilihan_player" value="kertas">Kertas</button>
+            <button type="submit" name="pilihan_player" value="keluar">Keluar</button>
+        </form>
     {% endif %}
+</body>
+</html>

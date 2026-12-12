@@ -6,23 +6,14 @@ def game(player, bot, ronde):
     bot = bot.strip().lower()
 
     if player not in pilihan:
-        print(f"Pilihan '{player}' Invalid. Pilih antara gunting, batu, dan kertas!")
         return "Invalid"
+    elif player == bot:
+        return "seimbang"
+    elif (
+        (player == "gunting" and bot == "kertas")
+        or (player == "kertas" and bot == "batu")
+        or (player == "batu" and bot == "gunting")
+    ):
+        return "menang"
     else:
-        print(f"* Bot --> {bot}")
-        print(f"* Anda --> {player}")
-
-        if player == bot:
-            print(f"Ronde ke-{ronde}, Hasilnya: Seimbang")
-            return "seimbang"
-        elif (
-            (player == "gunting" and bot == "kertas")
-            or (player == "kertas" and bot == "batu")
-            or (player == "batu" and bot == "gunting")
-        ):
-            print(f"Ronde ke-{ronde}, Anda Menang")
-            return "menang"
-        else:
-            print(f"Ronde ke-{ronde}, Anda kalah")
-            return "kalah"
-    
+        return "kalah"
