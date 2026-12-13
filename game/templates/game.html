@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gunting Batu Kertas</title>
-  <link rel="stylesheet" href="{% static 'game/css/game.css' %}">
+  <link rel="stylesheet" href="{% static 'game/css/game.css' %}?v=8">
 </head>
 
 <body>
@@ -18,7 +18,7 @@
 
     <!-- Placeholder tombol Credits (halaman Credits belum dibuat) -->
     <button id="btn-credits" class="btn-credits" type="button" aria-label="Credits">
-      <img src="{% static 'game/img/creditsButton.png' %}" alt="Credits">
+      <img src="{% static 'game/img/credits.png' %}" alt="Credits">
     </button>
 
     <img class="start-hint"
@@ -26,16 +26,30 @@
          alt="Klik di mana saja untuk mulai">
   </section>
 
-  <!-- ============ 2. CREDITS (belum dibuat) ============ -->
-  <!-- <section id="screen-credits" class="screen" data-screen="credits"></section> -->
+  <!-- ============ 2. CREDITS ============ -->
+  <section id="screen-credits" class="screen" data-screen="credits">
+    <div id="credits-viewport" class="credits-viewport">
+      <img id="credits-roll" class="credits-roll"
+           src="{% static 'game/img/creditsScene.png' %}" alt="Credits">
+    </div>
+
+    <button id="btn-credits-back" class="btn-back" type="button" aria-label="Kembali">
+      <img src="{% static 'game/img/kembaliBack.png' %}" alt="Kembali">
+    </button>
+  </section>
 
   <!-- ============ 3. INPUT JUMLAH LEVEL ============ -->
   <section id="screen-input" class="screen" data-screen="input">
-    <h1 class="input-title">MASUKKAN JUMLAH LEVEL YANG DIINGINKAN</h1>
+    <img class="input-title" src="{% static 'game/img/jumlahLevelText.png' %}"
+         alt="Masukkan jumlah level yang diinginkan">
 
-    <input id="level-input" type="number" inputmode="numeric"
-           min="1" step="1" placeholder="X" autocomplete="off">
-    <p id="input-error" class="input-error" role="alert"></p>
+    <div class="level-box">
+      <img class="level-art" src="{% static 'game/img/inputLevel.png' %}" alt="Level">
+      <!-- Pemain mengetik angka di kotak biru -->
+      <input id="level-input" type="text" inputmode="numeric" maxlength="2"
+             placeholder="X" autocomplete="off" aria-label="Jumlah level">
+      <p id="input-error" class="input-error" role="alert"></p>
+    </div>
 
     <button id="btn-start" class="btn-start" type="button" aria-label="Start">
       <img src="{% static 'game/img/startButton.png' %}" alt="Start">
@@ -124,6 +138,36 @@
     </div>
   </section>
 
+  <!-- ============ 8. LAYAR TIDAK ADA HASIL (keluar di tengah permainan) ============ -->
+  <section id="screen-quit" class="screen end-screen" data-screen="quit">
+    <div class="result-card">
+      <img class="result-art" src="{% static 'game/img/tidakadaHasil.png' %}" alt="Tidak ada hasil">
+      <div class="scoreboard-text">
+        <p>TOTAL KESELURUHAN YAITU:</p>
+        <p>MENANG - <span data-stat="win">0</span> KALI</p>
+        <p>KALAH - <span data-stat="lose">0</span> KALI</p>
+        <p>IMBANG - <span data-stat="draw">0</span> KALI</p>
+      </div>
+      <button id="btn-back-menu-quit" class="btn-end" type="button" aria-label="Kembali">
+        <img src="{% static 'game/img/kembaliButtonMenang.png' %}" alt="Kembali">
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ PAUSE (tekan ESC) ============ -->
+  <div id="pause-overlay" class="pause-overlay">
+    <img class="pause-title" src="{% static 'game/img/pause.png' %}" alt="Pause">
+    <button id="btn-resume" class="btn-pause" type="button" aria-label="Lanjutkan">
+      <img src="{% static 'game/img/lanjutkanPause.png' %}" alt="Lanjutkan">
+    </button>
+    <button id="btn-credits-pause" class="btn-pause" type="button" aria-label="Credits">
+      <img src="{% static 'game/img/creditsPause.png' %}" alt="Credits">
+    </button>
+    <button id="btn-quit" class="btn-pause" type="button" aria-label="Keluar">
+      <img src="{% static 'game/img/keluarPause.png' %}" alt="Keluar">
+    </button>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -131,10 +175,14 @@
       // ===== Konfigurasi =====
       const MAX_HP        = 10;
       const TRANSITION_MS = 2800;   // samakan dengan durasi pixel-slide di CSS
-      const SHAKE_MS      = 700;    // lama tangan mengocok
-      const REVEAL_MS     = 1200;   // lama hasil ronde ditampilkan
+      const ENTER_MS      = 600;    // tangan masuk  (samakan dengan .hand transition di CSS)
+      const EXIT_MS       = 600;    // tangan keluar (samakan dengan .hand transition di CSS)
+      const REVEAL_MS     = 1500;   // lama hasil ronde ditampilkan (termasuk kedip masuk & keluar)
+      const BLINK_MS      = 300;    // lama kedip hasil (samakan dengan animasi retro-blink di CSS)
+      const PRESS_BLINK_MS = 300;   // lama kedip saat tombol pause ditekan (samakan dengan CSS)
+      const MIN_SHAKE_MS  = 1000;   // lama mengocok minimal (ketukan cepat tetap mengocok dulu)
 
-      // Gambar tangan. Tahap: 1) idle -> 2) satsitsut -> 3) pilihan
+      // Gambar tangan. Tahap: idle -> satsitsut (ditahan) -> pilihan (saat dilepas)
       const IMG = "{% static 'game/img/' %}";
       const HAND = {
         player: {
@@ -146,7 +194,7 @@
         },
         bot: {
           idle:      IMG + "idleBot.png",
-          satsitsut: IMG + "satsitsutPlayer.png",   // belum ada satsitsutBot.png -> pakai milik player & dicerminkan
+          satsitsut: IMG + "satsitsutBot.png",
           kertas:    IMG + "kertasBot.png",
           batu:      IMG + "batuBot.png",
           gunting:   IMG + "guntingBot.png"
@@ -161,13 +209,20 @@
       const BEATS = { kertas: "batu", batu: "gunting", gunting: "kertas" };  // kunci menang lawan nilai
 
       // ===== State =====
+      // phase: idle | entering | ready | charging | revealing | leaving
       const state = {
         targetLevel: 0,
         currentLevel: 0,
         playerHp: MAX_HP,
         botHp: MAX_HP,
-        busy: false,       // true saat ronde berjalan (input dikunci)
-        stats: { win: 0, lose: 0, draw: 0 }   // total keseluruhan untuk scoreboard
+        phase: "idle",
+        holdMove: null,        // pilihan yang sedang ditahan
+        holdSource: null,      // "pointer" atau "key:a" / "key:w" / "key:d"
+        chargeStart: 0,        // waktu mulai ditahan (untuk hitung minimal mengocok)
+        paused: false,
+        queue: [],             // callback yang tertunda saat pause
+        session: 0,            // naik tiap game baru/keluar, untuk membatalkan timer lama
+        stats: { win: 0, lose: 0, draw: 0 }
       };
 
       // ===== Elemen =====
@@ -180,8 +235,31 @@
         handBot:    document.getElementById("hand-bot"),
         ctrls:      document.querySelectorAll(".ctrl"),
         levelInput: document.getElementById("level-input"),
-        error:      document.getElementById("input-error")
+        error:      document.getElementById("input-error"),
+        pause:      document.getElementById("pause-overlay")
       };
+
+      // ===== Timer yang sadar pause & sesi =====
+      function after(ms, fn) {
+        const session = state.session;
+        setTimeout(function run() {
+          if (session !== state.session) return;            // game sudah di-reset
+          if (state.paused) { state.queue.push(run); return; }  // tunda sampai lanjut
+          fn();
+        }, ms);
+      }
+
+      function newSession() {
+        state.session += 1;
+        state.queue = [];
+        state.paused = false;
+        state.phase = "idle";
+        state.holdMove = null;
+        state.holdSource = null;
+        el.pause.classList.remove("active");
+        el.arena.classList.remove("charging");
+        clearPressed();
+      }
 
       // ===== Navigasi layar =====
       function showScreen(name) {
@@ -190,7 +268,7 @@
         });
       }
       function isGameActive() {
-        return document.getElementById("screen-game").classList.contains("active");
+        return document.getElementById("screen-game").classList.contains("active") && !state.paused;
       }
 
       // ===== 1. Main Menu -> Input Level =====
@@ -198,8 +276,52 @@
         showScreen("input");
         el.levelInput.focus();
       });
+      // Credits: tombol sudah berfungsi, halaman Credits dibuat belakangan.
+      // Semua tombol Credits memanggil openCredits() -> isi fungsi ini nanti.
+      const CREDITS_SPEED = 60;     // kecepatan gulir (piksel per detik)
+      const creditsRoll = document.getElementById("credits-roll");
+      const creditsView = document.getElementById("credits-viewport");
+      let creditsFrom = "menu";
+
+      function startCreditsRoll() {
+        if (!creditsRoll.naturalHeight) return;       // gambar belum selesai dimuat
+        creditsRoll.classList.remove("playing");
+        const gap = creditsView.clientHeight * 0.15;  // jeda sebelum mengulang
+        const distance = creditsView.clientHeight + creditsRoll.offsetHeight + gap;
+        creditsRoll.style.setProperty("--roll-distance", distance + "px");
+        creditsRoll.style.setProperty("--roll-duration", (distance / CREDITS_SPEED) + "s");
+        void creditsRoll.offsetWidth;                 // restart animasi dari awal
+        creditsRoll.classList.add("playing");
+      }
+      function isCreditsActive() {
+        return document.getElementById("screen-credits").classList.contains("active");
+      }
+
+      function openCredits(source) {
+        creditsFrom = source;                         // "menu" atau "pause"
+        el.pause.classList.remove("active");          // sembunyikan overlay pause (status pause tetap)
+        showScreen("credits");
+        startCreditsRoll();
+      }
+      function closeCredits() {
+        creditsRoll.classList.remove("playing");
+        if (creditsFrom === "pause") {
+          showScreen("game");                         // kembali ke menu pause
+          el.pause.classList.add("active");
+        } else {
+          showScreen("menu");
+        }
+      }
+      document.getElementById("btn-credits-back").addEventListener("click", closeCredits);
+      creditsRoll.addEventListener("load", function () {
+        if (isCreditsActive()) startCreditsRoll();    // jika gambar baru selesai dimuat saat Credits terbuka
+      });
+      window.addEventListener("resize", function () {
+        if (isCreditsActive()) startCreditsRoll();
+      });
       document.getElementById("btn-credits").addEventListener("click", function (e) {
-        e.stopPropagation();   // TODO: halaman Credits
+        e.stopPropagation();   // jangan ikut memicu pindah ke layar input
+        openCredits("menu");
       });
 
       // ===== 3. Input Level =====
@@ -210,11 +332,15 @@
           return;
         }
         el.error.textContent = "";
+        newSession();
         state.targetLevel = value;
         state.currentLevel = 0;
         resetStats();
         nextLevel();
       }
+      el.levelInput.addEventListener("input", function () {
+        el.levelInput.value = el.levelInput.value.replace(/\D/g, "");   // hanya angka
+      });
       document.getElementById("btn-start").addEventListener("click", submitLevel);
       el.levelInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") submitLevel();
@@ -230,12 +356,13 @@
         void screen.offsetWidth;          // paksa animasi mulai ulang
         screen.classList.add("playing");
 
-        setTimeout(function () {
+        after(TRANSITION_MS, function () {
           startLevel(level);
-        }, TRANSITION_MS);
+        });
       }
 
       function nextLevel() {
+        state.phase = "idle";
         if (state.currentLevel >= state.targetLevel) {
           renderStats();
           showScreen("win");          // semua level selesai
@@ -254,20 +381,21 @@
       function setHands(playerPose, botPose) {
         el.handPlayer.src = HAND.player[playerPose];
         el.handBot.src = HAND.bot[botPose];
-        // satsitsutBot belum ada: cerminkan gambar player lewat CSS
-        el.handBot.classList.toggle("flip", botPose === "satsitsut");
-      }
-
-      function resetHands() {
-        setHands("idle", "idle");   // tahap 1: idle
       }
 
       function showResult(type) {
         el.result.src = RESULT_IMG[type];
-        el.result.classList.add("show");
+        el.result.classList.remove("show", "blink-in", "blink-out");
+        void el.result.offsetWidth;                       // restart animasi
+        el.result.classList.add("show", "blink-in");      // muncul dengan kedip retro
+      }
+      function blinkOutResult() {
+        el.result.classList.remove("blink-in");
+        void el.result.offsetWidth;
+        el.result.classList.add("blink-out");             // kedip lalu padam
       }
       function hideResult() {
-        el.result.classList.remove("show");
+        el.result.classList.remove("show", "blink-in", "blink-out");
       }
 
       function renderStats() {
@@ -275,25 +403,42 @@
           node.textContent = state.stats[node.dataset.stat];
         });
       }
-
       function resetStats() {
         state.stats = { win: 0, lose: 0, draw: 0 };
         renderStats();
       }
 
+      function clearPressed() {
+        el.ctrls.forEach(function (b) { b.classList.remove("pressed"); });
+      }
+
+      // --- Animasi tangan masuk / keluar samping layar ---
+      function placeOffscreen() {         // taruh di luar layar TANPA animasi
+        el.arena.classList.add("instant", "out");
+        void el.arena.offsetWidth;
+        el.arena.classList.remove("instant");
+        void el.arena.offsetWidth;
+      }
+      function slideIn() {
+        state.phase = "entering";
+        el.arena.classList.remove("out");
+        after(ENTER_MS, function () { state.phase = "ready"; });
+      }
+      function slideOut(done) {
+        state.phase = "leaving";
+        el.arena.classList.add("out");
+        after(EXIT_MS, done);
+      }
+
       function startLevel(level) {
         state.playerHp = MAX_HP;
         state.botHp = MAX_HP;
-        state.busy = false;
         renderHp();
-        resetHands();
         hideResult();
         showScreen("game");
-      }
-
-      function pressEffect(btn) {
-        btn.classList.add("pressed");
-        setTimeout(function () { btn.classList.remove("pressed"); }, SHAKE_MS + REVEAL_MS);
+        setHands("idle", "idle");
+        placeOffscreen();
+        slideIn();                        // tangan masuk ke posisi standby
       }
 
       function judge(player, bot) {
@@ -301,75 +446,181 @@
         return BEATS[player] === bot ? "win" : "lose";
       }
 
-      function playRound(playerMove, btn) {
-        if (state.busy) return;
-        state.busy = true;
+      // --- Tahan tombol = satsitsut berulang; lepas = pilihan dikunci ---
+      function startCharge(move, btn, source) {
+        if (state.phase !== "ready" || state.paused) return;
+        state.phase = "charging";
+        state.chargeStart = performance.now();
+        state.holdMove = move;
+        state.holdSource = source;
+        if (btn) btn.classList.add("pressed");
         hideResult();
-        if (btn) pressEffect(btn);
-
-        const botMove = ["kertas", "batu", "gunting"][Math.floor(Math.random() * 3)];
-
-        // Tahap 2: satsitsut (kedua tangan mengocok)
         setHands("satsitsut", "satsitsut");
-        el.arena.classList.add("shaking");
-
-        setTimeout(function () {
-          el.arena.classList.remove("shaking");
-
-          // Tahap 3: langsung tampil pilihan gunting / batu / kertas
-          setHands(playerMove, botMove);
-
-          const result = judge(playerMove, botMove);
-          state.stats[result] += 1;
-          if (result === "win")  state.botHp    = Math.max(0, state.botHp - 1);
-          if (result === "lose") state.playerHp = Math.max(0, state.playerHp - 1);
-          renderHp();
-          showResult(result);
-
-          // Fase 3: cek akhir level / lanjut ronde
-          setTimeout(function () {
-            hideResult();
-            if (state.botHp <= 0) { nextLevel(); return; }                // menang level
-            if (state.playerHp <= 0) { renderStats(); showScreen("lose"); return; }   // kalah
-            resetHands();
-            state.busy = false;
-          }, REVEAL_MS);
-        }, SHAKE_MS);
+        el.arena.classList.add("charging");   // ayunan looping
       }
 
-      // Layar MENANG: kembali ke menu awal
-      document.getElementById("btn-back-menu").addEventListener("click", function () {
+      function cancelCharge() {            // batal tanpa mempertandingkan (pause / blur)
+        state.holdMove = null;
+        state.holdSource = null;
+        if (state.phase !== "charging") return;
+        el.arena.classList.remove("charging");
+        clearPressed();
+        setHands("idle", "idle");
+        state.phase = "ready";
+      }
+
+      function releaseCharge() {
+        if (state.phase !== "charging") return;
+        const playerMove = state.holdMove;      // pilihan terkunci saat dilepas
+        state.holdMove = null;
+        state.holdSource = null;
+        state.phase = "locked";                 // input ditolak, ayunan tetap jalan
+
+        // Ketukan cepat: lanjut mengocok sampai durasi minimal terpenuhi
+        const elapsed = performance.now() - state.chargeStart;
+        after(Math.max(0, MIN_SHAKE_MS - elapsed), function () {
+          revealRound(playerMove);
+        });
+      }
+
+      function revealRound(playerMove) {
+        el.arena.classList.remove("charging");
+        state.phase = "revealing";
+
+        const botMove = ["kertas", "batu", "gunting"][Math.floor(Math.random() * 3)];
+        setHands(playerMove, botMove);      // tampil gunting / batu / kertas
+
+        const result = judge(playerMove, botMove);
+        state.stats[result] += 1;
+        if (result === "win")  state.botHp    = Math.max(0, state.botHp - 1);
+        if (result === "lose") state.playerHp = Math.max(0, state.playerHp - 1);
+        renderHp();
+        showResult(result);
+
+        after(REVEAL_MS - BLINK_MS, blinkOutResult);   // kedip di akhir sebelum hilang
+        after(REVEAL_MS, endRound);
+      }
+
+      function endRound() {
+        hideResult();
+        clearPressed();
+        if (state.botHp <= 0) { nextLevel(); return; }                       // menang level
+        if (state.playerHp <= 0) {                                           // kalah
+          state.phase = "idle";
+          renderStats();
+          showScreen("lose");
+          return;
+        }
+        // Transisi antar-ronde: tangan keluar ke samping, lalu masuk lagi
+        slideOut(function () {
+          setHands("idle", "idle");         // ganti gambar saat tangan di luar layar
+          slideIn();
+        });
+      }
+
+      // --- Input mouse / sentuh ---
+      el.ctrls.forEach(function (btn) {
+        btn.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          startCharge(btn.dataset.move, btn, "pointer");
+        });
+      });
+      document.addEventListener("pointerup", function () {
+        if (state.holdSource === "pointer") releaseCharge();
+      });
+      document.addEventListener("pointercancel", function () {
+        if (state.holdSource === "pointer") cancelCharge();
+      });
+
+      // --- Input keyboard: A = kertas, W = batu, D = gunting (tahan lalu lepas) ---
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          if (isCreditsActive()) closeCredits(); else togglePause();
+          return;
+        }
+        if (!isGameActive() || e.repeat) return;
+        const key = e.key.toLowerCase();
+        const move = KEY_TO_MOVE[key];
+        if (!move) return;
+        const btn = document.querySelector('.ctrl[data-move="' + move + '"]');
+        startCharge(move, btn, "key:" + key);
+      });
+      document.addEventListener("keyup", function (e) {
+        if (state.holdSource === "key:" + e.key.toLowerCase()) releaseCharge();
+      });
+      window.addEventListener("blur", cancelCharge);   // jendela tidak aktif: batalkan tahanan
+
+      // ===== Pause (ESC) =====
+      function pauseGame() {
+        if (state.paused) return;
+        cancelCharge();
+        state.paused = true;
+        el.pause.classList.add("active");
+      }
+      function resumeGame() {
+        if (!state.paused) return;
+        state.paused = false;
+        el.pause.classList.remove("active");
+        const q = state.queue;
+        state.queue = [];
+        q.forEach(function (fn) { fn(); });   // lanjutkan timer yang tertunda
+      }
+      function togglePause() {
+        if (state.paused) { resumeGame(); return; }
+        if (document.getElementById("screen-game").classList.contains("active")) pauseGame();
+      }
+// Tombol pause: kedip dulu, baru aksinya jalan (pakai setTimeout biasa agar tetap jalan saat pause)
+      function pressBlink(btn, action) {
+        if (btn.dataset.busy) return;          // cegah klik ganda saat kedip
+        btn.dataset.busy = "1";
+        btn.classList.add("blink-press");
+        setTimeout(function () {
+          btn.classList.remove("blink-press");
+          delete btn.dataset.busy;
+          action();
+        }, PRESS_BLINK_MS);
+      }
+
+      const btnResume = document.getElementById("btn-resume");
+      const btnCreditsPause = document.getElementById("btn-credits-pause");
+      const btnQuit = document.getElementById("btn-quit");
+
+      btnResume.addEventListener("click", function () {
+        pressBlink(btnResume, resumeGame);
+      });
+      btnCreditsPause.addEventListener("click", function () {
+        pressBlink(btnCreditsPause, function () { openCredits("pause"); });
+      });
+      // Keluar di tengah permainan: tampilkan scoreboard hasil sejauh ini
+      btnQuit.addEventListener("click", function () {
+        pressBlink(btnQuit, function () {
+          newSession();
+          renderStats();
+          showScreen("quit");
+        });
+      });
+
+      // ===== Tombol layar akhir =====
+      function backToMenu() {
+        newSession();
         state.currentLevel = 0;
         state.targetLevel = 0;
         el.levelInput.value = "";
         resetStats();
         showScreen("menu");
-      });
+      }
+      document.getElementById("btn-back-menu").addEventListener("click", backToMenu);        // layar menang
+      document.getElementById("btn-back-menu-quit").addEventListener("click", backToMenu);   // layar tidak ada hasil
 
       // Layar KALAH: ulang game dari Level 1 (target level tetap sama)
       document.getElementById("btn-retry").addEventListener("click", function () {
+        newSession();
         state.currentLevel = 0;
         resetStats();
         nextLevel();
       });
 
-      // Klik tombol
-      el.ctrls.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          playRound(btn.dataset.move, btn);
-        });
-      });
-
-      // Keyboard: A = kertas, W = batu, D = gunting
-      document.addEventListener("keydown", function (e) {
-        if (!isGameActive() || e.repeat) return;
-        const move = KEY_TO_MOVE[e.key.toLowerCase()];
-        if (!move) return;
-        const btn = document.querySelector('.ctrl[data-move="' + move + '"]');
-        playRound(move, btn);
-      });
-
-      // ===== Layar menang/kalah: card dibuat sebesar mungkin sesuai rasio gambar =====
+      // ===== Layar menang/kalah/keluar: card dibuat sebesar mungkin sesuai rasio gambar =====
       function fitResultCards() {
         document.querySelectorAll(".result-card").forEach(function (card) {
           const img = card.querySelector(".result-art");
@@ -384,8 +635,8 @@
       window.addEventListener("resize", fitResultCards);
       fitResultCards();
 
-      // ===== API untuk tahap berikutnya (pause, scoreboard, dll) =====
-      window.GBK = { state: state, showScreen: showScreen, onLevelWin: nextLevel };
+      // ===== API untuk tahap berikutnya =====
+      window.GBK = { state: state, showScreen: showScreen, pause: pauseGame, resume: resumeGame };
     })();
   </script>
 </body>

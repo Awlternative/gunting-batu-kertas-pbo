@@ -80,7 +80,8 @@ body {
 
 .btn-credits img {
   display: block;
-  height: clamp(24px, 4vw, 48px);
+  width: clamp(70px, 8vw, 130px);   /* ukuran credits.png, ubah di sini */
+  height: auto;
 }
 
 .start-hint {
@@ -101,47 +102,62 @@ body {
 
 /* =========================================================
    3. INPUT JUMLAH LEVEL
+   Susunan: teks jumlahLevelText.png, kotak inputLevel.png (angka diketik
+   di dalam kotak biru), lalu tombol Start.
    ========================================================= */
 #screen-input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6vh;
-  text-align: center;
+  gap: 11vh;
 }
 
 .input-title {
-  color: var(--blue);
-  font-size: clamp(18px, 3vw, 40px);
-  letter-spacing: 0.05em;
+  display: block;
+  width: min(60vw, 900px);          /* ukuran teks di atas */
+  height: auto;
 }
 
+.level-box {
+  position: relative;
+  width: min(69vw, 1000px);         /* ukuran gambar inputLevel.png */
+  container-type: inline-size;      /* satuan cqw = persen lebar gambar */
+}
+.level-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Input ditaruh di atas kotak biru. Geser/ubah 4 angka ini bila kurang pas. */
 #level-input {
-  width: 8ch;
-  text-align: center;
+  position: absolute;
+  left: 0.5%;
+  top: 4%;
+  width: 18.3%;
+  height: 88%;
+  padding: 0;
   background: transparent;
   border: 0;
-  border-bottom: 4px solid var(--white);
   outline: none;
   color: var(--white);
+  caret-color: var(--white);
+  text-align: center;
   font-family: inherit;
-  font-size: clamp(40px, 7vw, 96px);
-  -moz-appearance: textfield;
+  font-size: 11cqw;                 /* ukuran angka */
 }
-
-#level-input::-webkit-outer-spin-button,
-#level-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
 #level-input::placeholder {
   color: var(--white);
-  opacity: 1;
+  opacity: 0.45;
 }
 
 .input-error {
-  min-height: 1.2em;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 1vh;
+  text-align: center;
   color: var(--red);
   font-size: clamp(12px, 1.5vw, 20px);
 }
@@ -151,10 +167,10 @@ body {
   border: 0;
   cursor: pointer;
 }
-
 .btn-start img {
   display: block;
-  height: clamp(40px, 7vw, 90px);
+  width: min(17vw, 260px);
+  height: auto;
 }
 
 /* =========================================================
@@ -204,24 +220,29 @@ body {
    5. LAYAR PERMAINAN
    ========================================================= */
 #screen-game {
+  overflow: hidden;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
-/* ---------- Health bar (gambar heart + label, angka di tengah heart) ---------- */
+/* ---------- Health bar ----------
+   Kedua gambar punya proporsi kanvas berbeda, jadi disamakan lewat TINGGI.
+   Fine-tune: ubah --hp-height (ukuran dasar) atau --hp-scale per sisi. */
 .hp {
+  --hp-height: clamp(70px, 11vw, 160px);
+  --hp-scale: 1;
   position: absolute;
   top: 3%;
-  width: clamp(70px, 10vw, 150px);
+  width: fit-content;
 }
 .hp-player { left: 2%; }
 .hp-bot    { right: 2%; }
 
 .hp-img {
   display: block;
-  width: 100%;
-  height: auto;
+  height: calc(var(--hp-height) * var(--hp-scale));
+  width: auto;
 }
 .hp-value {                      /* angka darah dinamis */
   position: absolute;
@@ -249,6 +270,25 @@ body {
 }
 .round-result.show { visibility: visible; }
 
+/* Kedip retro: hidup-mati kasar (tanpa fade), singkat dan tidak berlebihan */
+.round-result.blink-in  { animation: retro-blink-in  0.3s steps(1, end) 1; }
+.round-result.blink-out { animation: retro-blink-out 0.3s steps(1, end) 1 forwards; }
+
+@keyframes retro-blink-in {          /* muncul: kedip 2x lalu menetap */
+  0%   { opacity: 1; }
+  25%  { opacity: 0; }
+  50%  { opacity: 1; }
+  75%  { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes retro-blink-out {         /* hilang: kedip 2x lalu padam */
+  0%   { opacity: 1; }
+  25%  { opacity: 0; }
+  50%  { opacity: 1; }
+  75%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
 /* ---------- Tangan ---------- */
 .arena {
   position: relative;
@@ -262,19 +302,23 @@ body {
   width: 46%;
   height: auto;
   image-rendering: pixelated;
+  transition: transform 0.6s steps(6, end);   /* gerak kasar ala pixel; samakan dgn ENTER_MS/EXIT_MS di JS */
 }
-/* Gambar bot sudah menghadap kiri. .flip hanya untuk pose yang memakai gambar player */
-.hand-bot.flip { transform: scaleX(-1); }
 
-/* Animasi kocok (tangan mengepal naik-turun sebelum buka) */
-.arena.shaking .hand {
-  animation: hand-shake 0.7s steps(4, end) 1;
+/* Posisi di luar layar (sebelum masuk / setelah keluar) */
+.arena.out .hand-player { transform: translateX(-130%); }
+.arena.out .hand-bot    { transform: translateX(130%); }
+
+/* Dipakai JS untuk menaruh tangan di luar layar tanpa animasi */
+.arena.instant .hand { transition: none; }
+
+/* Selama tombol ditahan: ayun (satsitsut) berulang terus */
+.arena.charging .hand {
+  animation: hand-swing 0.5s steps(4, end) infinite;
 }
-@keyframes hand-shake {
+@keyframes hand-swing {
   0%   { translate: 0 0; }
-  25%  { translate: 0 -30px; }
-  50%  { translate: 0 0; }
-  75%  { translate: 0 -30px; }
+  50%  { translate: 0 -4vh; }
   100% { translate: 0 0; }
 }
 
@@ -292,6 +336,7 @@ body {
   background: none;
   border: 0;
   cursor: pointer;
+  touch-action: none;
   transition: transform 0.1s steps(2, end);
 }
 .ctrl img {
@@ -352,6 +397,97 @@ body {
   display: block;
   height: 6.5cqw;
   width: auto;
+}
+
+/* =========================================================
+   8. PAUSE (overlay di atas layar permainan)
+   Susunan mengikuti mockup: judul PAUSE, lalu tiga tombol bertumpuk rapat.
+   ========================================================= */
+.pause-overlay {
+  --pause-title-h: clamp(50px, 11vh, 120px);   /* tinggi pause.png */
+  --pause-btn-h:   clamp(26px, 6vh, 64px);     /* tinggi tiap tombol */
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4vh;                                  /* jarak antar tombol */
+  padding-bottom: 8vh;                         /* sedikit di atas tengah */
+  background: var(--bg);
+}
+.pause-overlay.active { display: flex; }
+
+.pause-title {
+  display: block;
+  height: var(--pause-title-h);
+  width: auto;
+  margin-bottom: 2.5vh;                        /* jarak judul ke tombol pertama */
+}
+
+.btn-pause {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.btn-pause.blink-press {                /* kedip saat tombol pause ditekan */
+  animation: retro-blink-in 0.3s steps(1, end) 1;   /* samakan dgn PRESS_BLINK_MS di JS */
+}
+.btn-pause img {
+  display: block;
+  height: var(--pause-btn-h);
+  width: auto;
+}
+
+/* =========================================================
+   2. CREDITS (gambar creditsScene.png bergulir ke atas, berulang)
+   ========================================================= */
+#screen-credits {
+  overflow: hidden;
+}
+
+.btn-back {
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  z-index: 5;                       /* di atas gambar yang bergulir */
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.btn-back img {
+  display: block;
+  width: clamp(24px, 2.8vw, 44px);  /* ukuran kembaliBack.png */
+  height: auto;
+}
+
+.credits-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.credits-roll {
+  --credits-width: min(80vw, 1200px);   /* lebar creditsScene.png, ubah di sini */
+  --credits-shift: 3vw;                 /* geser ke kanan (negatif = ke kiri) */
+  --roll-distance: 1000px;              /* diisi JS */
+  --roll-duration: 40s;                 /* diisi JS (kecepatan CREDITS_SPEED) */
+  position: absolute;
+  top: 100%;                            /* mulai di bawah layar */
+  left: 0;
+  right: 0;
+  margin: 0 auto;                       /* tengah secara horizontal */
+  width: var(--credits-width);
+  height: auto;
+  translate: var(--credits-shift) 0;    /* terpisah dari animasi gulir (transform) */
+}
+.credits-roll.playing {
+  animation: credits-roll var(--roll-duration) linear infinite;
+}
+@keyframes credits-roll {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(var(--roll-distance) * -1)); }
 }
 
 /* =========================================================
