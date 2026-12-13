@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gunting Batu Kertas</title>
-  <link rel="stylesheet" href="{% static 'game/css/game.css' %}?v=8">
+  <link rel="stylesheet" href="{% static 'game/css/game.css' %}?v=9">
 </head>
 
 <body>
@@ -312,16 +312,18 @@
           showScreen("menu");
         }
       }
-      document.getElementById("btn-credits-back").addEventListener("click", closeCredits);
+      const btnCreditsBack = document.getElementById("btn-credits-back");
+      btnCreditsBack.addEventListener("click", function () { pressBlink(btnCreditsBack, closeCredits); });
       creditsRoll.addEventListener("load", function () {
         if (isCreditsActive()) startCreditsRoll();    // jika gambar baru selesai dimuat saat Credits terbuka
       });
       window.addEventListener("resize", function () {
         if (isCreditsActive()) startCreditsRoll();
       });
-      document.getElementById("btn-credits").addEventListener("click", function (e) {
+      const btnCreditsMenu = document.getElementById("btn-credits");
+      btnCreditsMenu.addEventListener("click", function (e) {
         e.stopPropagation();   // jangan ikut memicu pindah ke layar input
-        openCredits("menu");
+        pressBlink(btnCreditsMenu, function () { openCredits("menu"); });
       });
 
       // ===== 3. Input Level =====
@@ -341,7 +343,8 @@
       el.levelInput.addEventListener("input", function () {
         el.levelInput.value = el.levelInput.value.replace(/\D/g, "");   // hanya angka
       });
-      document.getElementById("btn-start").addEventListener("click", submitLevel);
+      const btnStart = document.getElementById("btn-start");
+      btnStart.addEventListener("click", function () { pressBlink(btnStart, submitLevel); });
       el.levelInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") submitLevel();
       });
@@ -569,7 +572,7 @@
         if (state.paused) { resumeGame(); return; }
         if (document.getElementById("screen-game").classList.contains("active")) pauseGame();
       }
-// Tombol pause: kedip dulu, baru aksinya jalan (pakai setTimeout biasa agar tetap jalan saat pause)
+// Feedback tombol: kedip dulu, baru aksinya jalan (setTimeout biasa agar tetap jalan saat pause)
       function pressBlink(btn, action) {
         if (btn.dataset.busy) return;          // cegah klik ganda saat kedip
         btn.dataset.busy = "1";
@@ -609,15 +612,20 @@
         resetStats();
         showScreen("menu");
       }
-      document.getElementById("btn-back-menu").addEventListener("click", backToMenu);        // layar menang
-      document.getElementById("btn-back-menu-quit").addEventListener("click", backToMenu);   // layar tidak ada hasil
+      const btnBackMenu = document.getElementById("btn-back-menu");            // layar menang
+      const btnBackMenuQuit = document.getElementById("btn-back-menu-quit");   // layar tidak ada hasil
+      btnBackMenu.addEventListener("click", function () { pressBlink(btnBackMenu, backToMenu); });
+      btnBackMenuQuit.addEventListener("click", function () { pressBlink(btnBackMenuQuit, backToMenu); });
 
       // Layar KALAH: ulang game dari Level 1 (target level tetap sama)
-      document.getElementById("btn-retry").addEventListener("click", function () {
-        newSession();
-        state.currentLevel = 0;
-        resetStats();
-        nextLevel();
+      const btnRetry = document.getElementById("btn-retry");
+      btnRetry.addEventListener("click", function () {
+        pressBlink(btnRetry, function () {
+          newSession();
+          state.currentLevel = 0;
+          resetStats();
+          nextLevel();
+        });
       });
 
       // ===== Layar menang/kalah/keluar: card dibuat sebesar mungkin sesuai rasio gambar =====

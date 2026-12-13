@@ -431,7 +431,7 @@ body {
   border: 0;
   cursor: pointer;
 }
-.btn-pause.blink-press {                /* kedip saat tombol pause ditekan */
+.blink-press {                          /* kedip saat tombol ditekan (semua tombol) */
   animation: retro-blink-in 0.3s steps(1, end) 1;   /* samakan dgn PRESS_BLINK_MS di JS */
 }
 .btn-pause img {
@@ -488,6 +488,37 @@ body {
 @keyframes credits-roll {
   from { transform: translateY(0); }
   to   { transform: translateY(calc(var(--roll-distance) * -1)); }
+}
+
+/* =========================================================
+   INTERAKSI TOMBOL: membesar saat kursor di atas, mengecil saat ditekan
+   ========================================================= */
+.btn-credits img,
+.btn-start img,
+.btn-end img,
+.btn-back img,
+.btn-pause img,
+.ctrl img {
+  transition: transform 0.12s steps(3, end);   /* gerak kasar ala pixel */
+}
+
+@media (hover: hover) {
+  .btn-credits:hover img,
+  .btn-start:hover img,
+  .btn-end:hover img,
+  .btn-back:hover img,
+  .btn-pause:hover img,
+  .ctrl:hover img {
+    transform: scale(1.08);                    /* besar sedikit */
+  }
+}
+
+.btn-credits:active img,
+.btn-start:active img,
+.btn-end:active img,
+.btn-back:active img,
+.btn-pause:active img {
+  transform: scale(0.92);                      /* terasa "tertekan" */
 }
 
 /* =========================================================
