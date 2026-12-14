@@ -10,6 +10,8 @@
 
 <body>
 
+  {% csrf_token %}
+
   <!-- ============ 1. MAIN MENU ============ -->
   <section id="screen-menu" class="screen active" data-screen="menu">
     <img class="menu-art"
@@ -206,7 +208,7 @@
         draw: IMG + "seri.png"
       };
       const KEY_TO_MOVE = { a: "kertas", w: "batu", d: "gunting" };
-      const BEATS = { kertas: "batu", batu: "gunting", gunting: "kertas" };  // kunci menang lawan nilai
+      const RESULT_TYPE = { menang: "win", kalah: "lose", seimbang: "draw" };  // hasil dari rules.py
 
       // ===== State =====
       // phase: idle | entering | ready | charging | revealing | leaving
@@ -238,6 +240,36 @@
         error:      document.getElementById("input-error"),
         pause:      document.getElementById("pause-overlay")
       };
+
+      // ===== Komunikasi ke views.py (game_logic) =====
+      let antrian = Promise.resolve();   // request dikirim berurutan agar session tidak bentrok
+      function kirim(isi, fn) {
+        const session = state.session;
+        const form = new FormData();
+        form.append("csrfmiddlewaretoken", document.querySelector("[name=csrfmiddlewaretoken]").value);
+        Object.keys(isi).forEach(function (nama) { form.append(nama, isi[nama]); });
+
+        antrian = antrian.then(function () {
+          return fetch(window.location.href, { method: "POST", body: form });
+        }).then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.json();
+        }).then(function (data) {
+          if (session !== state.session) return;            // game sudah di-reset
+          state.currentLevel = data.level;
+          state.playerHp = data.status_level.hp_player;
+          state.botHp = data.status_level.hp_bot;
+          state.stats = { win: data.total_menang, lose: data.total_kalah, draw: data.total_seimbang };
+          if (fn) after(0, function () { fn(data); });
+        }).catch(function (error) {
+          console.error(error);
+          el.error.textContent = "Gagal menghubungi server";
+          el.arena.classList.remove("charging");
+          clearPressed();
+          setHands("idle", "idle");
+          state.phase = "ready";
+        });
+      }
 
       // ===== Timer yang sadar pause & sesi =====
       function after(ms, fn) {
@@ -336,9 +368,7 @@
         el.error.textContent = "";
         newSession();
         state.targetLevel = value;
-        state.currentLevel = 0;
-        resetStats();
-        nextLevel();
+        mulaiGame();
       }
       el.levelInput.addEventListener("input", function () {
         el.levelInput.value = el.levelInput.value.replace(/\D/g, "");   // hanya angka
@@ -364,15 +394,24 @@
         });
       }
 
+      function mulaiGame() {
+        kirim({ konfirmasi_ulang: "ya" });                  // akhiri game lama di session
+        kirim({ jumlah: state.targetLevel }, function () {  // mulai dari Level 1
+          renderStats();
+          showTransition(state.currentLevel);
+        });
+      }
+
       function nextLevel() {
         state.phase = "idle";
-        if (state.currentLevel >= state.targetLevel) {
-          renderStats();
-          showScreen("win");          // semua level selesai
-          return;
-        }
-        state.currentLevel += 1;
-        showTransition(state.currentLevel);
+        kirim({}, function (data) {     // tanpa pilihan: views.py memanggil naik_level()
+          if (data.sudah_tamat) {
+            renderStats();
+            showScreen("win");          // semua level selesai
+          } else {
+            showTransition(state.currentLevel);
+          }
+        });
       }
 
       // ===== 5. Permainan =====
@@ -434,19 +473,12 @@
       }
 
       function startLevel(level) {
-        state.playerHp = MAX_HP;
-        state.botHp = MAX_HP;
         renderHp();
         hideResult();
         showScreen("game");
         setHands("idle", "idle");
         placeOffscreen();
         slideIn();                        // tangan masuk ke posisi standby
-      }
-
-      function judge(player, bot) {
-        if (player === bot) return "draw";
-        return BEATS[player] === bot ? "win" : "lose";
       }
 
       // --- Tahan tombol = satsitsut berulang; lepas = pilihan dikunci ---
@@ -487,21 +519,17 @@
       }
 
       function revealRound(playerMove) {
-        el.arena.classList.remove("charging");
-        state.phase = "revealing";
+        kirim({ pilihan_player: playerMove }, function (data) {
+          el.arena.classList.remove("charging");
+          state.phase = "revealing";
 
-        const botMove = ["kertas", "batu", "gunting"][Math.floor(Math.random() * 3)];
-        setHands(playerMove, botMove);      // tampil gunting / batu / kertas
+          setHands(playerMove, data.pilihan_bot);   // tampil gunting / batu / kertas
+          renderHp();
+          showResult(RESULT_TYPE[data.hasil_ronde]);
 
-        const result = judge(playerMove, botMove);
-        state.stats[result] += 1;
-        if (result === "win")  state.botHp    = Math.max(0, state.botHp - 1);
-        if (result === "lose") state.playerHp = Math.max(0, state.playerHp - 1);
-        renderHp();
-        showResult(result);
-
-        after(REVEAL_MS - BLINK_MS, blinkOutResult);   // kedip di akhir sebelum hilang
-        after(REVEAL_MS, endRound);
+          after(REVEAL_MS - BLINK_MS, blinkOutResult);   // kedip di akhir sebelum hilang
+          after(REVEAL_MS, endRound);
+        });
       }
 
       function endRound() {
@@ -598,8 +626,10 @@
       btnQuit.addEventListener("click", function () {
         pressBlink(btnQuit, function () {
           newSession();
-          renderStats();
-          showScreen("quit");
+          kirim({ pilihan_player: "keluar" }, function () {
+            renderStats();
+            showScreen("quit");
+          });
         });
       });
 
@@ -622,9 +652,7 @@
       btnRetry.addEventListener("click", function () {
         pressBlink(btnRetry, function () {
           newSession();
-          state.currentLevel = 0;
-          resetStats();
-          nextLevel();
+          mulaiGame();
         });
       });
 
