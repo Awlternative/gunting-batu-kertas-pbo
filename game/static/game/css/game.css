@@ -506,7 +506,14 @@ CSS
   width: clamp(24px, 2.8vw, 44px);  /* ukuran kembaliBack.png */
   height: auto;
 }
-
+/* Tombol Back di layar permainan: pojok kiri bawah */
+#screen-game .btn-back {
+  position: fixed;
+  top: auto;
+  bottom: 3%;
+  z-index: 10;                      /* di atas arena, tetap di bawah pause (100) */
+  pointer-events: auto;
+}
 .credits-viewport {
   position: absolute;
   inset: 0;
