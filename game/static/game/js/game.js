@@ -85,6 +85,8 @@
     currentLevel: 0,
     playerHp: MAX_HP,
     botHp: MAX_HP,
+    streakPlayer: 0,
+    streakBot: 0,
     phase: "idle",
     holdMove: null,        // pilihan yang sedang ditahan
     holdSource: null,      // "pointer" atau "key:a" / "key:w" / "key:d"
@@ -92,13 +94,17 @@
     paused: false,
     queue: [],             // callback yang tertunda saat pause
     session: 0,            // naik tiap game baru/keluar, untuk membatalkan timer lama
-    stats: { win: 0, lose: 0, draw: 0 }
+    stats: { win: 0, lose: 0, draw: 0 },
+    
     };
 
     // ===== Elemen =====
     const el = {
-    hpPlayer:   document.getElementById("hp-player"),
-    hpBot:      document.getElementById("hp-bot"),
+    hpPlayer:     document.getElementById("hp-player"),
+    hpBot:        document.getElementById("hp-bot"),
+    hudLevel:     document.getElementById("hud-level"),
+    streakPlayer: document.getElementById("streak-player"),
+    streakBot:    document.getElementById("streak-bot"),
     result:     document.getElementById("round-result"),
     arena:      document.getElementById("arena"),
     handPlayer: document.getElementById("hand-player"),
@@ -127,6 +133,8 @@
         state.currentLevel = data.level;
         state.playerHp = data.status_level.hp_player;
         state.botHp = data.status_level.hp_bot;
+        state.streakPlayer = data.status_level.streak_player || 0;
+        state.streakBot = data.status_level.streak_bot || 0;
         state.stats = { win: data.total_menang, lose: data.total_kalah, draw: data.total_seimbang };
         if (fn) after(0, function () { fn(data); });
     }).catch(function (error) {
@@ -289,6 +297,12 @@
     function renderHp() {
     el.hpPlayer.textContent = state.playerHp;   // angka dinamis di dalam heart
     el.hpBot.textContent = state.botHp;
+
+    el.hudLevel.textContent = "LEVEL " + state.currentLevel;
+    el.streakPlayer.textContent = "STREAK: " + state.streakPlayer;
+    el.streakBot.textContent = "STREAK: " + state.streakBot;
+    el.streakPlayer.classList.toggle("active", state.streakPlayer > 0);
+    el.streakBot.classList.toggle("active", state.streakBot > 0);
     }
 
     function setHands(playerPose, botPose) {
@@ -297,6 +311,7 @@
     }
 
     function showResult(type) {
+    el.hudLevel.classList.add("hidden");              // sembunyikan LEVEL saat hasil ronde tampil
     el.result.src = RESULT_IMG[type];
     el.result.classList.remove("show", "blink-in", "blink-out");
     void el.result.offsetWidth;                       // restart animasi
@@ -309,6 +324,7 @@
     }
     function hideResult() {
     el.result.classList.remove("show", "blink-in", "blink-out");
+    el.hudLevel.classList.remove("hidden");           // tampilkan kembali LEVEL setelah selesai
     }
 
     function renderStats() {

@@ -348,6 +348,51 @@ body {
 .ctrl.pressed       { transform: scale(1.35); }
 .ctrl:disabled      { cursor: default; }
 
+CSS
+/* ---------- Indikator Level (posisi sama persis dengan .round-result) ---------- */
+.hud-level {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  height: clamp(40px, 8vw, 110px);
+  padding: 0 0.8em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue);
+  color: var(--white);
+  border: 3px solid #111;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  font-size: clamp(16px, 2.8vw, 40px);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.hud-level.hidden {
+  visibility: hidden;
+}
+
+/* ---------- Indikator Streak (kiri player, kanan bot) ---------- */
+.hud-streak {
+  position: absolute;
+  top: 100%;
+  margin-top: 0.8vh;
+  padding: 0.25em 0.6em;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--white);
+  border: 2px solid #111;
+  font-size: clamp(10px, 1.35vw, 19px);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.hp-player .hud-streak { left: 0; }
+.hp-bot .hud-streak    { right: 0; }
+
+.hud-streak.active {
+  background: var(--blue);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
 /* =========================================================
    6 & 7. LAYAR MENANG / KALAH
    ========================================================= */

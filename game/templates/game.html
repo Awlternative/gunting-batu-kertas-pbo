@@ -71,6 +71,23 @@
   <!-- ============ 5. LAYAR PERMAINAN ============ -->
   <section id="screen-game" class="screen" data-screen="game">
 
+    <!-- Indikator Level (tengah atas) -->
+    <div id="hud-level" class="hud-level">LEVEL 1</div>
+
+    <!-- Health bar pemain (kiri) -->
+    <div class="hp hp-player">
+      <img class="hp-img" src="{% static 'game/img/healthBarPlayer.png' %}" alt="Player">
+      <span id="hp-player" class="hp-value">20</span>
+      <div id="streak-player" class="hud-streak">STREAK: 0</div>
+    </div>
+
+    <!-- Health bar bot (kanan) -->
+    <div class="hp hp-bot">
+      <img class="hp-img" src="{% static 'game/img/healthBarBot.png' %}" alt="Bot">
+      <span id="hp-bot" class="hp-value">10</span>
+      <div id="streak-bot" class="hud-streak">STREAK: 0</div>
+    </div>
+
     <!-- Health bar pemain (gambar sudah memuat heart + tulisan PLAYER) -->
     <div class="hp hp-player">
       <img class="hp-img" src="{% static 'game/img/healthBarPlayer.png' %}" alt="Player">
