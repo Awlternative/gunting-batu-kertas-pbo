@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gunting Batu Kertas</title>
-  <link rel="stylesheet" href="{% static 'game/css/game.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'game/css/game.css' %}?v=10">
 </head>
 
 <body data-img="{% static 'game/img/' %}">
@@ -55,6 +55,9 @@
 
     <button id="btn-start" class="btn-start" type="button" aria-label="Start">
       <img src="{% static 'game/img/startButton.png' %}" alt="Start">
+
+          <button id="btn-back-input" class="btn-back" type="button" aria-label="Kembali">
+      <img src="{% static 'game/img/kembaliBack.png' %}" alt="Kembali">
     </button>
   </section>
 
@@ -106,6 +109,8 @@
         <img src="{% static 'game/img/guntingButton.png' %}" alt="Gunting (D)">
       </button>
     </div>
+        <button id="btn-back-game" class="btn-back" type="button" aria-label="Pause">
+      <img src="{% static 'game/img/kembaliBack.png' %}" alt="Pause">
   </section>
 
   <!-- ============ 6. LAYAR MENANG (semua level selesai) ============ -->

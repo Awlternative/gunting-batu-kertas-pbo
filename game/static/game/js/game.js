@@ -474,6 +474,12 @@
     btnBackMenu.addEventListener("click", function () { pressBlink(btnBackMenu, backToMenu); });
     btnBackMenuQuit.addEventListener("click", function () { pressBlink(btnBackMenuQuit, backToMenu); });
 
+        // Tombol Back: input level -> menu utama, permainan -> pause (sama seperti ESC)
+    const btnBackInput = document.getElementById("btn-back-input");
+    const btnBackGame = document.getElementById("btn-back-game");
+    btnBackInput.addEventListener("click", function () { pressBlink(btnBackInput, backToMenu); });
+    btnBackGame.addEventListener("click", togglePause);
+    
     // Layar KALAH: ulang game dari Level 1 (target level tetap sama)
     const btnRetry = document.getElementById("btn-retry");
     btnRetry.addEventListener("click", function () {
