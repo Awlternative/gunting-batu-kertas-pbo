@@ -33,8 +33,7 @@
 - **Muhammad Zikra**
   - *Peran:* Pengembang alur dan pengulangan game.
 - **Rionaldi Adiguna Jaya**
-  - *Peran*: Pengembang aturan gunting batu kertas, melakukan debugging & requirement analysis.
-
+  - *Peran*: Sound Design dan Background Music Producing, dan implementasi seluruh SFX dan BGM ke dalam Django.
 ---
 
 
