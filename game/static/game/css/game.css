@@ -1,0 +1,539 @@
+/* =========================================================
+   Gunting Batu Kertas - game.css
+   Lokasi: game/static/game/css/game.css
+   ========================================================= */
+
+/* ---------- Font ---------- */
+@font-face {
+  font-family: "SF Pixelate";
+  src: url("../fonts/sf_pixelate/SF Pixelate.ttf") format("truetype");
+  font-weight: normal;
+}
+
+/* ---------- Variabel & reset ---------- */
+:root {
+  --bg: #ccf02a;
+  --blue: #1d46f5;
+  --white: #ffffff;
+  --red: #d11;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: "SF Pixelate", monospace;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+/* ---------- Sistem layar (hanya satu .active) ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* =========================================================
+   1. MAIN MENU
+   ========================================================= */
+#screen-menu {
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.menu-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;          /* "contain" = utuh, "cover" = penuh layar */
+  object-position: center;
+  pointer-events: none;
+}
+
+.btn-credits {
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  z-index: 5;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.btn-credits img {
+  display: block;
+  width: clamp(70px, 8vw, 130px);   /* ukuran credits.png, ubah di sini */
+  height: auto;
+}
+
+.start-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  transform: translateX(-50%);
+  width: clamp(240px, 40vw, 600px);   /* ukuran teks PNG */
+  height: auto;
+  animation: blink-slow 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes blink-slow {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.1; }
+}
+
+/* =========================================================
+   3. INPUT JUMLAH LEVEL
+   Susunan: teks jumlahLevelText.png, kotak inputLevel.png (angka diketik
+   di dalam kotak biru), lalu tombol Start.
+   ========================================================= */
+#screen-input {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11vh;
+}
+
+.input-title {
+  display: block;
+  width: min(60vw, 900px);          /* ukuran teks di atas */
+  height: auto;
+}
+
+.level-box {
+  position: relative;
+  width: min(69vw, 1000px);         /* ukuran gambar inputLevel.png */
+  container-type: inline-size;      /* satuan cqw = persen lebar gambar */
+}
+.level-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Input ditaruh di atas kotak biru. Geser/ubah 4 angka ini bila kurang pas. */
+#level-input {
+  position: absolute;
+  left: 0.5%;
+  top: 4%;
+  width: 18.3%;
+  height: 88%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--white);
+  caret-color: var(--white);
+  text-align: center;
+  font-family: inherit;
+  font-size: 11cqw;                 /* ukuran angka */
+}
+#level-input::placeholder {
+  color: var(--white);
+  opacity: 0.45;
+}
+
+.input-error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 1vh;
+  text-align: center;
+  color: var(--red);
+  font-size: clamp(12px, 1.5vw, 20px);
+}
+
+.btn-start {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.btn-start img {
+  display: block;
+  width: min(17vw, 260px);
+  height: auto;
+}
+
+/* =========================================================
+   4. TRANSISI LEVEL (masuk dari kiri kasar, keluar ke kanan)
+   ========================================================= */
+#screen-transition {
+  overflow: hidden;
+}
+
+.transition-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-100%);
+}
+
+#screen-transition.playing .transition-panel {
+  animation: pixel-slide 2.8s linear forwards;   /* samakan dengan TRANSITION_MS */
+}
+
+@keyframes pixel-slide {
+  0%   { transform: translateX(-100%); animation-timing-function: steps(8, end); }
+  30%  { transform: translateX(0); }
+  70%  { transform: translateX(0);     animation-timing-function: steps(8, end); }
+  100% { transform: translateX(100%); }
+}
+
+.transition-bg {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;              /* pita selebar layar */
+  height: auto;             /* tinggi mengikuti rasio asli gambar */
+  transform: translateY(-50%);
+}
+
+.transition-text {
+  position: relative;
+  color: var(--white);
+  font-size: clamp(40px, 9vw, 130px);
+  letter-spacing: 0.08em;
+}
+
+/* =========================================================
+   5. LAYAR PERMAINAN
+   ========================================================= */
+#screen-game {
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Health bar ----------
+   Kedua gambar punya proporsi kanvas berbeda, jadi disamakan lewat TINGGI.
+   Fine-tune: ubah --hp-height (ukuran dasar) atau --hp-scale per sisi. */
+.hp {
+  --hp-height: clamp(70px, 11vw, 160px);
+  --hp-scale: 1;
+  position: absolute;
+  top: 3%;
+  width: fit-content;
+}
+.hp-player { left: 2%; }
+.hp-bot    { right: 2%; }
+
+.hp-img {
+  display: block;
+  height: calc(var(--hp-height) * var(--hp-scale));
+  width: auto;
+}
+.hp-value {                      /* angka darah dinamis */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 62%;                   /* area heart (label ada di bawahnya) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  font-size: clamp(14px, 2.4vw, 34px);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, .4);
+}
+
+/* ---------- Gambar hasil ronde ---------- */
+.round-result {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  height: clamp(40px, 8vw, 110px);
+  width: auto;
+  visibility: hidden;
+}
+.round-result.show { visibility: visible; }
+
+/* Kedip retro: hidup-mati kasar (tanpa fade), singkat dan tidak berlebihan */
+.round-result.blink-in  { animation: retro-blink-in  0.3s steps(1, end) 1; }
+.round-result.blink-out { animation: retro-blink-out 0.3s steps(1, end) 1 forwards; }
+
+@keyframes retro-blink-in {          /* muncul: kedip 2x lalu menetap */
+  0%   { opacity: 1; }
+  25%  { opacity: 0; }
+  50%  { opacity: 1; }
+  75%  { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes retro-blink-out {         /* hilang: kedip 2x lalu padam */
+  0%   { opacity: 1; }
+  25%  { opacity: 0; }
+  50%  { opacity: 1; }
+  75%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* ---------- Tangan ---------- */
+.arena {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4vh;
+}
+.hand {
+  width: 46%;
+  height: auto;
+  image-rendering: pixelated;
+  transition: transform 0.6s steps(6, end);   /* gerak kasar ala pixel; samakan dgn ENTER_MS/EXIT_MS di JS */
+}
+
+/* Posisi di luar layar (sebelum masuk / setelah keluar) */
+.arena.out .hand-player { transform: translateX(-130%); }
+.arena.out .hand-bot    { transform: translateX(130%); }
+
+/* Dipakai JS untuk menaruh tangan di luar layar tanpa animasi */
+.arena.instant .hand { transition: none; }
+
+/* Selama tombol ditahan: ayun (satsitsut) berulang terus */
+.arena.charging .hand {
+  animation: hand-swing 0.5s steps(4, end) infinite;
+}
+@keyframes hand-swing {
+  0%   { translate: 0 0; }
+  50%  { translate: 0 -4vh; }
+  100% { translate: 0 0; }
+}
+
+/* ---------- Tombol input (A / W / D) ---------- */
+.controls {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(8px, 2vw, 28px);
+}
+.ctrl {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 0.1s steps(2, end);
+}
+.ctrl img {
+  display: block;
+  width: clamp(40px, 6vw, 80px);
+  height: auto;
+}
+.ctrl[data-key="w"] { margin-bottom: clamp(10px, 2vw, 28px); }  /* W sedikit naik */
+.ctrl.pressed       { transform: scale(1.35); }
+.ctrl:disabled      { cursor: default; }
+
+/* =========================================================
+   6 & 7. LAYAR MENANG / KALAH
+   ========================================================= */
+.end-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;        /* tanah menempel di dasar layar */
+}
+
+/* Lebar card diatur otomatis oleh JS (fitResultCards) agar sebesar mungkin */
+.result-card {
+  position: relative;
+  width: 100vw;
+  container-type: inline-size;      /* satuan cqw = persen lebar card */
+}
+
+.result-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Teks scoreboard (di area kertas krem). Atur posisi lewat top/left/width */
+.scoreboard-text {
+  position: absolute;
+  top: 11%;
+  left: 66%;
+  width: 23%;
+  color: #5b3a1a;
+  font-size: 1.35cqw;
+  line-height: 1.9;
+  text-align: left;
+}
+
+/* Tombol berada di atas area tanah, bagian bawah gambar */
+.btn-end {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.btn-end img {
+  display: block;
+  height: 6.5cqw;
+  width: auto;
+}
+
+/* =========================================================
+   8. PAUSE (overlay di atas layar permainan)
+   Susunan mengikuti mockup: judul PAUSE, lalu tiga tombol bertumpuk rapat.
+   ========================================================= */
+.pause-overlay {
+  --pause-title-h: clamp(50px, 11vh, 120px);   /* tinggi pause.png */
+  --pause-btn-h:   clamp(26px, 6vh, 64px);     /* tinggi tiap tombol */
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4vh;                                  /* jarak antar tombol */
+  padding-bottom: 8vh;                         /* sedikit di atas tengah */
+  background: var(--bg);
+}
+.pause-overlay.active { display: flex; }
+
+.pause-title {
+  display: block;
+  height: var(--pause-title-h);
+  width: auto;
+  margin-bottom: 2.5vh;                        /* jarak judul ke tombol pertama */
+}
+
+.btn-pause {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.blink-press {                          /* kedip saat tombol ditekan (semua tombol) */
+  animation: retro-blink-in 0.3s steps(1, end) 1;   /* samakan dgn PRESS_BLINK_MS di JS */
+}
+.btn-pause img {
+  display: block;
+  height: var(--pause-btn-h);
+  width: auto;
+}
+
+/* =========================================================
+   2. CREDITS (gambar creditsScene.png bergulir ke atas, berulang)
+   ========================================================= */
+#screen-credits {
+  overflow: hidden;
+}
+
+.btn-back {
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  z-index: 5;                       /* di atas gambar yang bergulir */
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.btn-back img {
+  display: block;
+  width: clamp(24px, 2.8vw, 44px);  /* ukuran kembaliBack.png */
+  height: auto;
+}
+/* Tombol Back di layar permainan: pojok kiri bawah */
+#screen-game .btn-back {
+  position: fixed;
+  top: auto;
+  bottom: 3%;
+  z-index: 10;                      /* di atas arena, tetap di bawah pause (100) */
+  pointer-events: auto;
+}
+.credits-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.credits-roll {
+  --credits-width: min(80vw, 1200px);   /* lebar creditsScene.png, ubah di sini */
+  --credits-shift: 3vw;                 /* geser ke kanan (negatif = ke kiri) */
+  --roll-distance: 1000px;              /* diisi JS */
+  --roll-duration: 40s;                 /* diisi JS (kecepatan CREDITS_SPEED) */
+  position: absolute;
+  top: 100%;                            /* mulai di bawah layar */
+  left: 0;
+  right: 0;
+  margin: 0 auto;                       /* tengah secara horizontal */
+  width: var(--credits-width);
+  height: auto;
+  translate: var(--credits-shift) 0;    /* terpisah dari animasi gulir (transform) */
+}
+.credits-roll.playing {
+  animation: credits-roll var(--roll-duration) linear infinite;
+}
+@keyframes credits-roll {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(var(--roll-distance) * -1)); }
+}
+
+/* =========================================================
+   INTERAKSI TOMBOL: membesar saat kursor di atas, mengecil saat ditekan
+   ========================================================= */
+.btn-credits img,
+.btn-start img,
+.btn-end img,
+.btn-back img,
+.btn-pause img,
+.ctrl img {
+  transition: transform 0.12s steps(3, end);   /* gerak kasar ala pixel */
+}
+
+@media (hover: hover) {
+  .btn-credits:hover img,
+  .btn-start:hover img,
+  .btn-end:hover img,
+  .btn-back:hover img,
+  .btn-pause:hover img,
+  .ctrl:hover img {
+    transform: scale(1.08);                    /* besar sedikit */
+  }
+}
+
+.btn-credits:active img,
+.btn-start:active img,
+.btn-end:active img,
+.btn-back:active img,
+.btn-pause:active img {
+  transform: scale(0.92);                      /* terasa "tertekan" */
+}
+
+/* =========================================================
+   Placeholder (sementara)
+   ========================================================= */
+.placeholder-text {
+  margin: auto;
+  color: var(--blue);
+  font-size: clamp(16px, 2.5vw, 32px);
+  text-align: center;
+}

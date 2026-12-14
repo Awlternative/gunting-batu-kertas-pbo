@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gunting Batu Kertas</title>
+  <link rel="stylesheet" href="{% static 'game/css/game.css' %}?v=10">
+</head>
+
+<body data-img="{% static 'game/img/' %}" data-audio="{% static 'game/audio/' %}">
+
+  {% csrf_token %}
+
+  <!-- ============ 1. MAIN MENU ============ -->
+  <section id="screen-menu" class="screen active" data-screen="menu">
+    <img class="menu-art"
+         src="{% static 'game/img/guntingbatukertasMainMenu.png' %}"
+         alt="Gunting Batu Kertas">
+
+    <!-- Placeholder tombol Credits (halaman Credits belum dibuat) -->
+    <button id="btn-credits" class="btn-credits" type="button" aria-label="Credits">
+      <img src="{% static 'game/img/credits.png' %}" alt="Credits">
+    </button>
+
+    <img class="start-hint"
+         src="{% static 'game/img/klikUntukMulai.png' %}"
+         alt="Klik di mana saja untuk mulai">
+  </section>
+
+  <!-- ============ 2. CREDITS ============ -->
+  <section id="screen-credits" class="screen" data-screen="credits">
+    <div id="credits-viewport" class="credits-viewport">
+      <img id="credits-roll" class="credits-roll"
+           src="{% static 'game/img/creditsScene.png' %}" alt="Credits">
+    </div>
+
+    <button id="btn-credits-back" class="btn-back" type="button" aria-label="Kembali">
+      <img src="{% static 'game/img/kembaliBack.png' %}" alt="Kembali">
+    </button>
+  </section>
+
+  <!-- ============ 3. INPUT JUMLAH LEVEL ============ -->
+  <section id="screen-input" class="screen" data-screen="input">
+    <img class="input-title" src="{% static 'game/img/jumlahLevelText.png' %}"
+         alt="Masukkan jumlah level yang diinginkan">
+
+    <div class="level-box">
+      <img class="level-art" src="{% static 'game/img/inputLevel.png' %}" alt="Level">
+      <!-- Pemain mengetik angka di kotak biru -->
+      <input id="level-input" type="text" inputmode="numeric" maxlength="2"
+             placeholder="X" autocomplete="off" aria-label="Jumlah level">
+      <p id="input-error" class="input-error" role="alert"></p>
+    </div>
+
+    <button id="btn-start" class="btn-start" type="button" aria-label="Start">
+      <img src="{% static 'game/img/startButton.png' %}" alt="Start">
+
+          <button id="btn-back-input" class="btn-back" type="button" aria-label="Kembali">
+      <img src="{% static 'game/img/kembaliBack.png' %}" alt="Kembali">
+    </button>
+  </section>
+
+  <!-- ============ 4. TRANSISI LEVEL ============ -->
+  <section id="screen-transition" class="screen" data-screen="transition">
+    <div class="transition-panel">
+      <img class="transition-bg"
+           src="{% static 'game/img/transisiLevel.png' %}"
+           alt="">
+      <h2 id="transition-text" class="transition-text">LEVEL 1</h2>
+    </div>
+  </section>
+
+  <!-- ============ 5. LAYAR PERMAINAN ============ -->
+  <section id="screen-game" class="screen" data-screen="game">
+
+    <!-- Health bar pemain (gambar sudah memuat heart + tulisan PLAYER) -->
+    <div class="hp hp-player">
+      <img class="hp-img" src="{% static 'game/img/healthBarPlayer.png' %}" alt="Player">
+      <span id="hp-player" class="hp-value">10</span>
+    </div>
+
+    <!-- Health bar bot (gambar sudah memuat heart + tulisan BOT) -->
+    <div class="hp hp-bot">
+      <img class="hp-img" src="{% static 'game/img/healthBarBot.png' %}" alt="Bot">
+      <span id="hp-bot" class="hp-value">10</span>
+    </div>
+
+    <!-- Hasil ronde: menang.png / kalah.png / seri.png -->
+    <img id="round-result" class="round-result" src="" alt="">
+
+    <!-- Arena tangan -->
+    <div id="arena" class="arena">
+      <img id="hand-player" class="hand hand-player"
+           src="{% static 'game/img/idlePlayer.png' %}" alt="Tangan kamu">
+      <img id="hand-bot" class="hand hand-bot"
+           src="{% static 'game/img/idleBot.png' %}" alt="Tangan CPU">
+    </div>
+
+    <!-- 3 tombol input (bisa klik atau keyboard A / W / D) -->
+    <div class="controls">
+      <button class="ctrl" type="button" data-key="a" data-move="kertas" aria-label="Kertas (A)">
+        <img src="{% static 'game/img/kertasButton.png' %}" alt="Kertas (A)">
+      </button>
+      <button class="ctrl" type="button" data-key="w" data-move="batu" aria-label="Batu (W)">
+        <img src="{% static 'game/img/batuButton.png' %}" alt="Batu (W)">
+      </button>
+      <button class="ctrl" type="button" data-key="d" data-move="gunting" aria-label="Gunting (D)">
+        <img src="{% static 'game/img/guntingButton.png' %}" alt="Gunting (D)">
+      </button>
+    </div>
+        <button id="btn-back-game" class="btn-back" type="button" aria-label="Pause">
+      <img src="{% static 'game/img/kembaliBack.png' %}" alt="Pause">
+  </section>
+
+  <!-- ============ 6. LAYAR MENANG (semua level selesai) ============ -->
+  <section id="screen-win" class="screen end-screen" data-screen="win">
+    <div class="result-card">
+      <img class="result-art" src="{% static 'game/img/andaMenang.png' %}" alt="Anda menang!">
+      <div class="scoreboard-text">
+        <p>TOTAL KESELURUHAN YAITU:</p>
+        <p>MENANG - <span data-stat="win">0</span> KALI</p>
+        <p>KALAH - <span data-stat="lose">0</span> KALI</p>
+        <p>IMBANG - <span data-stat="draw">0</span> KALI</p>
+      </div>
+      <button id="btn-back-menu" class="btn-end" type="button" aria-label="Kembali">
+        <img src="{% static 'game/img/kembaliButtonMenang.png' %}" alt="Kembali">
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ 7. LAYAR KALAH ============ -->
+  <section id="screen-lose" class="screen end-screen" data-screen="lose">
+    <div class="result-card">
+      <img class="result-art" src="{% static 'game/img/andaKalah.png' %}" alt="Anda kalah!">
+      <div class="scoreboard-text">
+        <p>TOTAL KESELURUHAN YAITU:</p>
+        <p>MENANG - <span data-stat="win">0</span> KALI</p>
+        <p>KALAH - <span data-stat="lose">0</span> KALI</p>
+        <p>IMBANG - <span data-stat="draw">0</span> KALI</p>
+      </div>
+      <button id="btn-retry" class="btn-end" type="button" aria-label="Coba lagi">
+        <img src="{% static 'game/img/cobalagiButtonKalah.png' %}" alt="Coba lagi">
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ 8. LAYAR TIDAK ADA HASIL (keluar di tengah permainan) ============ -->
+  <section id="screen-quit" class="screen end-screen" data-screen="quit">
+    <div class="result-card">
+      <img class="result-art" src="{% static 'game/img/tidakadaHasil.png' %}" alt="Tidak ada hasil">
+      <div class="scoreboard-text">
+        <p>TOTAL KESELURUHAN YAITU:</p>
+        <p>MENANG - <span data-stat="win">0</span> KALI</p>
+        <p>KALAH - <span data-stat="lose">0</span> KALI</p>
+        <p>IMBANG - <span data-stat="draw">0</span> KALI</p>
+      </div>
+      <button id="btn-back-menu-quit" class="btn-end" type="button" aria-label="Kembali">
+        <img src="{% static 'game/img/kembaliButtonMenang.png' %}" alt="Kembali">
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ PAUSE (tekan ESC) ============ -->
+  <div id="pause-overlay" class="pause-overlay">
+    <img class="pause-title" src="{% static 'game/img/pause.png' %}" alt="Pause">
+    <button id="btn-resume" class="btn-pause" type="button" aria-label="Lanjutkan">
+      <img src="{% static 'game/img/lanjutkanPause.png' %}" alt="Lanjutkan">
+    </button>
+    <button id="btn-credits-pause" class="btn-pause" type="button" aria-label="Credits">
+      <img src="{% static 'game/img/creditsPause.png' %}" alt="Credits">
+    </button>
+    <button id="btn-quit" class="btn-pause" type="button" aria-label="Keluar">
+      <img src="{% static 'game/img/keluarPause.png' %}" alt="Keluar">
+    </button>
+  </div>
+
+
+  <script src="{% static 'game/js/game.js' %}?v=2"></script>
+</body>
+</html>
