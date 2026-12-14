@@ -34,6 +34,47 @@
     lose: IMG + "kalah.png",
     draw: IMG + "seri.png"
     };
+
+    // ===== Audio (BGM & SFX) =====
+    const AUDIO = document.body.dataset.audio || IMG.replace(/img\/?$/, "audio/");
+    const bgm = new Audio(AUDIO + "bgm/" + encodeURIComponent("Choose Your Way.ogg"));
+    bgm.loop = true;
+    bgm.autoplay = true;   // <--- TAMBAHKAN INI
+    bgm.volume = 0.5;
+
+    const SFX = {
+    win:  new Audio(AUDIO + "sfx/menang.ogg"),
+    lose: new Audio(AUDIO + "sfx/kalah.ogg"),
+    draw: new Audio(AUDIO + "sfx/seri.ogg")
+    };
+    Object.keys(SFX).forEach(function (k) { SFX[k].preload = "auto"; });
+
+    function playBgm() {
+    if (!bgm.paused) return;
+    bgm.play().then(function () {
+        document.removeEventListener("pointerdown", playBgm);
+        document.removeEventListener("keydown", playBgm);
+        document.removeEventListener("click", playBgm);
+    }).catch(function () {});
+    }
+
+    function playSfx(type) {
+    const sound = SFX[type];
+    if (!sound) return;
+    sound.pause();
+    sound.currentTime = 0;
+    sound.play().catch(function () {});
+    }
+
+    // Langsung putar saat halaman pertama kali dibuka
+    playBgm();                                   // <--- TAMBAHKAN INI
+    window.addEventListener("load", playBgm);    // <--- TAMBAHKAN INI
+
+    // Cadangan jika browser memblokir autoplay sebelum ada interaksi
+    document.addEventListener("pointerdown", playBgm);
+    document.addEventListener("keydown", playBgm);
+    document.addEventListener("click", playBgm);
+
     const KEY_TO_MOVE = { a: "kertas", w: "batu", d: "gunting" };
     const RESULT_TYPE = { menang: "win", kalah: "lose", seimbang: "draw" };  // hasil dari rules.py
 
@@ -132,6 +173,7 @@
 
     // ===== 1. Main Menu -> Input Level =====
     document.getElementById("screen-menu").addEventListener("click", function () {
+    playBgm();
     showScreen("input");
     el.levelInput.focus();
     });
@@ -182,6 +224,7 @@
     const btnCreditsMenu = document.getElementById("btn-credits");
     btnCreditsMenu.addEventListener("click", function (e) {
     e.stopPropagation();   // jangan ikut memicu pindah ke layar input
+    playBgm();
     pressBlink(btnCreditsMenu, function () { openCredits("menu"); });
     });
 
@@ -234,6 +277,7 @@
     kirim({}, function (data) {     // tanpa pilihan: views.py memanggil naik_level()
         if (data.sudah_tamat) {
         renderStats();
+        playSfx("win");
         showScreen("win");          // semua level selesai
         } else {
         showTransition(state.currentLevel);
@@ -350,9 +394,11 @@
         el.arena.classList.remove("charging");
         state.phase = "revealing";
 
+        const resultType = RESULT_TYPE[data.hasil_ronde];
         setHands(playerMove, data.pilihan_bot);   // tampil gunting / batu / kertas
         renderHp();
-        showResult(RESULT_TYPE[data.hasil_ronde]);
+        showResult(resultType);
+        playSfx(resultType);
 
         after(REVEAL_MS - BLINK_MS, blinkOutResult);   // kedip di akhir sebelum hilang
         after(REVEAL_MS, endRound);
@@ -366,6 +412,7 @@
     if (state.playerHp <= 0) {                                           // kalah
         state.phase = "idle";
         renderStats();
+        playSfx("lose");
         showScreen("lose");
         return;
     }

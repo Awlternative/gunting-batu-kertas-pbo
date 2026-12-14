@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="{% static 'game/css/game.css' %}?v=10">
 </head>
 
-<body data-img="{% static 'game/img/' %}">
+<body data-img="{% static 'game/img/' %}" data-audio="{% static 'game/audio/' %}">
 
   {% csrf_token %}
 
@@ -176,6 +176,6 @@
   </div>
 
 
-  <script src="{% static 'game/js/game.js' %}"></script>
+  <script src="{% static 'game/js/game.js' %}?v=2"></script>
 </body>
 </html>

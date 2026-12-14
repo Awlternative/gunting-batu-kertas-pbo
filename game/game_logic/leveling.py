@@ -13,7 +13,7 @@ class Leveling:
             self.maks_level = 0
 
     def buat_status_level(self):
-        hp_player = 10
+        hp_player = 20
         hp_bot = min(10 + 10 * (self.level - 1), 50)
         atk_player = min(5 + (self.level - 1), 10)
         atk_bot = 2
