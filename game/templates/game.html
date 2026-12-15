@@ -167,6 +167,22 @@
       <img src="{% static 'game/img/keluarPause.png' %}" alt="Keluar">
     </button>
   </div>
+<!-- ============ AUDIO BGM & SFX ============ -->
+ <audio id="bgm-player" autoplay loop preload="auto">
+  <source src="{% static 'audio/bgm.ogg' %}" type="audio/ogg">
+</audio>
+<audio id="bgm-credits" loop preload="auto">
+  <source src="{% static 'audio/credits.ogg' %}" type="audio/ogg">
+</audio>
+<audio id="sfx-win" preload="auto">
+  <source src="{% static 'audio/menang.ogg' %}" type="audio/ogg">
+</audio>
+<audio id="sfx-lose" preload="auto">
+  <source src="{% static 'audio/kalah.ogg' %}" type="audio/ogg">
+</audio>
+<audio id="sfx-draw" preload="auto">
+  <source src="{% static 'audio/seri.ogg' %}" type="audio/ogg">
+</audio>
 
   <script>
     (function () {
@@ -302,9 +318,18 @@
         el.pause.classList.remove("active");          // sembunyikan overlay pause (status pause tetap)
         showScreen("credits");
         startCreditsRoll();
+        // Jeda BGM utama, lalu putar lagu Credits dari awal
+        bgm.pause();
+        creditsBgm.currentTime = 0;
+        creditsBgm.play().catch(function () {});
       }
       function closeCredits() {
         creditsRoll.classList.remove("playing");
+        // Hentikan lagu Credits, lalu lanjutkan BGM utama
+        creditsBgm.pause();
+        creditsBgm.currentTime = 0;
+        bgm.play().catch(function () {});
+
         if (creditsFrom === "pause") {
           showScreen("game");                         // kembali ke menu pause
           el.pause.classList.add("active");
@@ -391,6 +416,11 @@
         el.result.classList.remove("show", "blink-in", "blink-out");
         void el.result.offsetWidth;                       // restart animasi
         el.result.classList.add("show", "blink-in");      // muncul dengan kedip retro
+        el.result.src = RESULT_IMG[type];
+        el.result.classList.remove("show", "blink-in", "blink-out");
+        void el.result.offsetWidth;                       // restart animasi
+        el.result.classList.add("show", "blink-in");      // muncul dengan kedip retro
+        playSfx(type);
       }
       function blinkOutResult() {
         el.result.classList.remove("blink-in");
@@ -646,6 +676,45 @@
       // ===== API untuk tahap berikutnya =====
       window.GBK = { state: state, showScreen: showScreen, pause: pauseGame, resume: resumeGame };
     })();
+// ===== Audio BGM =====
+      const bgm = document.getElementById("bgm-player");
+      const creditsBgm = document.getElementById("bgm-credits");
+      bgm.volume = 0.3;
+      creditsBgm.volume = 0.3;
+
+      function startBgm() {
+        // Jangan putar BGM utama jika sedang berada di layar Credits
+        if (isCreditsActive() || !bgm.paused) return;
+        bgm.play().then(function () {
+          document.removeEventListener("pointerdown", startBgm);
+          document.removeEventListener("keydown", startBgm);
+          document.removeEventListener("touchstart", startBgm);
+        }).catch(function () {});
+      }
+
+      startBgm();
+      document.addEventListener("pointerdown", startBgm);
+      document.addEventListener("keydown", startBgm);
+      document.addEventListener("touchstart", startBgm);
+
+// --- PENGATURAN SFX ---
+const SFX = {
+        win:  document.getElementById("sfx-win"),
+        lose: document.getElementById("sfx-lose"),
+        draw: document.getElementById("sfx-draw")
+      };
+
+      function playSfx(type) {
+        const sound = SFX[type];
+        if (!sound) return;
+        // Hentikan SFX sebelumnya jika masih berbunyi agar tidak bertumpuk
+        Object.values(SFX).forEach(function (audio) {
+          audio.pause();
+          audio.currentTime = 0;
+        });
+        sound.volume = 0.5; // Lebih jelas dibanding volume BGM (0.3)
+        sound.play().catch(function () {});
+      }
   </script>
 </body>
 </html>
