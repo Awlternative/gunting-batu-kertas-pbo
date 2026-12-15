@@ -1,4 +1,5 @@
 import random
+from django.http import JsonResponse
 from django.shortcuts import render
 from .game_logic.leveling import Leveling
 from .game_logic.rules import game, pilihan
@@ -85,19 +86,32 @@ def mulai_permainan(request):
     request.session["status_level"] = status_level
     request.session["nomor_ronde"] = nomor_ronde
 
-    return render(
-        request,
-        "game.html",
-        {
-            "leveling": leveling,
-            "scoreboard": scoreboard,
+    if request.method == "POST":
+        # Dipanggil JavaScript: kirim hasil dari game_logic
+        return JsonResponse({
+            "level": leveling.level,
+            "sudah_tamat": leveling.sudah_tamat(),
             "status_level": status_level,
-            "nomor_ronde": nomor_ronde,
-            "jumlah": jumlah,
-            "pilihan_player": pilihan_player,
             "pilihan_bot": pilihan_bot,
             "hasil_ronde": hasil_ronde,
-            "total_damage": total_damage,
-            "konfirmasi_ulang": konfirmasi_ulang,
-        },
-    )
+            "total_menang": scoreboard.total_menang,
+            "total_seimbang": scoreboard.total_seimbang,
+            "total_kalah": scoreboard.total_kalah,
+        })
+    else:
+        return render(
+            request,
+            "game.html",
+            {
+                "leveling": leveling,
+                "scoreboard": scoreboard,
+                "status_level": status_level,
+                "nomor_ronde": nomor_ronde,
+                "jumlah": jumlah,
+                "pilihan_player": pilihan_player,
+                "pilihan_bot": pilihan_bot,
+                "hasil_ronde": hasil_ronde,
+                "total_damage": total_damage,
+                "konfirmasi_ulang": konfirmasi_ulang,
+            },
+        )

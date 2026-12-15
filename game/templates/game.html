@@ -5,10 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gunting Batu Kertas</title>
-  <link rel="stylesheet" href="{% static 'game/css/game.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'game/css/game.css' %}?v=10">
 </head>
 
-<body>
+<body data-img="{% static 'game/img/' %}" data-audio="{% static 'game/audio/' %}">
+
+  {% csrf_token %}
 
   <!-- ============ 1. MAIN MENU ============ -->
   <section id="screen-menu" class="screen active" data-screen="menu">
@@ -53,6 +55,9 @@
 
     <button id="btn-start" class="btn-start" type="button" aria-label="Start">
       <img src="{% static 'game/img/startButton.png' %}" alt="Start">
+
+          <button id="btn-back-input" class="btn-back" type="button" aria-label="Kembali">
+      <img src="{% static 'game/img/kembaliBack.png' %}" alt="Kembali">
     </button>
   </section>
 
@@ -104,6 +109,8 @@
         <img src="{% static 'game/img/guntingButton.png' %}" alt="Gunting (D)">
       </button>
     </div>
+        <button id="btn-back-game" class="btn-back" type="button" aria-label="Pause">
+      <img src="{% static 'game/img/kembaliBack.png' %}" alt="Pause">
   </section>
 
   <!-- ============ 6. LAYAR MENANG (semua level selesai) ============ -->
@@ -184,10 +191,8 @@
   <source src="{% static 'audio/seri.ogg' %}" type="audio/ogg">
 </audio>
 
-  <script>
-    (function () {
-      "use strict";
 
+<<<<<<< HEAD
       // ===== Konfigurasi =====
       const MAX_HP        = 10;
       const TRANSITION_MS = 2800;   // samakan dengan durasi pixel-slide di CSS
@@ -716,5 +721,8 @@ const SFX = {
         sound.play().catch(function () {});
       }
   </script>
+=======
+  <script src="{% static 'game/js/game.js' %}?v=2"></script>
+>>>>>>> a550cf5d1b6a8178c91a79bf7a8b034ae8c58f90
 </body>
 </html>

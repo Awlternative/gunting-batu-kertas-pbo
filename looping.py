@@ -1,1 +1,0 @@
-# pisahkan perulangan game dari main,py kesini
