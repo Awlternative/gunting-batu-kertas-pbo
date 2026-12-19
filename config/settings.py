@@ -136,5 +136,5 @@ INSTALLED_APPS = [
     'game',
 ]
 
-SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies
+SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
