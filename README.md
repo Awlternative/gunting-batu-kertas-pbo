@@ -16,7 +16,14 @@
 > ### Mode CLI (Terminal)
 > Jalankan perintah berikut dari folder utama (`Project/`):
 > ```bash
-> python -m main
+> python "backup/sebelum django/main.py"
+> ```
+
+> [!TIP]
+> ### Mode WEB (Django)
+> Jalankan perintah berikut dari folder utama (`Project/`):
+> ```bash
+> python manage.py runserver    
 > ```
 
 ---
