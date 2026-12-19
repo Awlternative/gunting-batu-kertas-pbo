@@ -228,7 +228,7 @@ body {
   justify-content: center;
 }
 
-/* ---------- Indikator Level (tengah atas) ---------- */
+/* ---------- Indikator Level (tengah atas, pakai kotak) ---------- */
 .level-indicator {
   position: absolute;
   top: 2.5%;
@@ -277,18 +277,20 @@ body {
   text-shadow: 2px 2px 0 rgba(0, 0, 0, .4);
 }
 
-/* ---------- Indikator Streak (tepat di bawah HP) ---------- */
+/* ---------- Indikator Streak (tepat di bawah HP, tanpa kotak & font lebih besar) ---------- */
 .streak-badge {
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
-  padding: 4px 10px;
-  background: rgba(0, 0, 0, 0.72);
-  border: 2px solid #000;
-  color: var(--white);
-  font-size: clamp(10px, 1.25vw, 18px);
+  font-size: clamp(14px, 1.9vw, 26px);
   letter-spacing: 0.05em;
+  text-shadow:
+    -2px -2px 0 #000,
+     2px -2px 0 #000,
+    -2px  2px 0 #000,
+     2px  2px 0 #000,
+     0px  2px 0 #000;
   white-space: nowrap;
 }
 .streak-player { color: #7be0ff; }
