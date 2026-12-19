@@ -46,13 +46,18 @@
         draw: IMG + "seri.png"
     };
 
-    // ===== Audio (BGM & SFX) =====
+// ===== Audio (BGM & SFX) =====
     const AUDIO = document.body.dataset.audio || IMG.replace(/img\/?$/, "audio/");
-    const bgm = new Audio(AUDIO + "bgm/" + encodeURIComponent("Choose Your Way.ogg"));
-    bgm.loop = true;
-    bgm.autoplay = true;
-    bgm.autoplay = true;
-    bgm.volume = 0.5;
+    const BGM = {
+        main:    new Audio(AUDIO + "bgm/" + encodeURIComponent("Choose Your Way.ogg")),
+        credits: new Audio(AUDIO + "bgm/credits.ogg")
+    };
+    Object.keys(BGM).forEach(function (k) {
+        BGM[k].loop = true;
+        BGM[k].volume = 0.5;
+        BGM[k].preload = "auto";
+    });
+    let currentBgm = BGM.main;
 
     const SFX = {
         win:  new Audio(AUDIO + "sfx/menang.ogg"),
@@ -62,12 +67,22 @@
     Object.keys(SFX).forEach(function (k) { SFX[k].preload = "auto"; });
 
     function playBgm() {
-        if (!bgm.paused) return;
-        bgm.play().then(function () {
+        if (!currentBgm.paused) return;
+        currentBgm.play().then(function () {
             document.removeEventListener("pointerdown", playBgm);
             document.removeEventListener("keydown", playBgm);
             document.removeEventListener("click", playBgm);
         }).catch(function () {});
+    }
+
+    function switchBgm(name) {
+        const next = BGM[name];
+        if (!next || next === currentBgm) return;
+        currentBgm.pause();
+        currentBgm.currentTime = 0; // reset agar nanti mulai dari awal
+        currentBgm = next;
+        currentBgm.currentTime = 0;
+        currentBgm.play().catch(function () {});
     }
 
     function playSfx(type) {
@@ -238,10 +253,13 @@
     }
 
     function startCreditsRoll(resetPos) {
-    stopCreditsLoop();
-    if (resetPos) creditsView.scrollTop = 0;
-    creditsPauseUntil = 0;
-    creditsRafId = requestAnimationFrame(stepCreditsRoll);
+        stopCreditsLoop();
+        if (resetPos) {
+            const maxScroll = Math.max(0, creditsView.scrollHeight - creditsView.clientHeight);
+            creditsView.scrollTop = Math.min(maxScroll, creditsView.clientHeight * 0.9);
+        }
+        creditsPauseUntil = 0;
+        creditsRafId = requestAnimationFrame(stepCreditsRoll);
     }
 
     function isCreditsActive() {
@@ -249,19 +267,21 @@
     }
 
     function openCredits(source) {
-    creditsFrom = source;
-    el.pause.classList.remove("active");
-    showScreen("credits");
-    startCreditsRoll(true);
+        creditsFrom = source;
+        el.pause.classList.remove("active");
+        showScreen("credits");
+        startCreditsRoll(true);
+        switchBgm("credits");
     }
     function closeCredits() {
-    stopCreditsLoop();
-    if (creditsFrom === "pause") {
-        showScreen("game");
-        el.pause.classList.add("active");
-    } else {
-        showScreen("menu");
-    }
+        stopCreditsLoop();
+        switchBgm("main");
+        if (creditsFrom === "pause") {
+            showScreen("game");
+            el.pause.classList.add("active");
+        } else {
+            showScreen("menu");
+        }
     }
 
     creditsView.addEventListener("wheel", function () { pauseCreditsAutoScroll(); }, { passive: true });
