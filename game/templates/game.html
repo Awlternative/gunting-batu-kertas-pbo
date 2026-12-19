@@ -74,16 +74,25 @@
   <!-- ============ 5. LAYAR PERMAINAN ============ -->
   <section id="screen-game" class="screen" data-screen="game">
 
+    <!-- Indikator level di tengah atas -->
+    <div id="level-indicator" class="level-indicator">LEVEL 1</div>
+
     <!-- Health bar pemain (gambar sudah memuat heart + tulisan PLAYER) -->
     <div class="hp hp-player">
       <img class="hp-img" src="{% static 'game/img/healthBarPlayer.png' %}" alt="Player">
       <span id="hp-player" class="hp-value">10</span>
+      <div class="streak-badge streak-player">
+        STREAK: <span id="streak-player">0</span>
+      </div>
     </div>
 
     <!-- Health bar bot (gambar sudah memuat heart + tulisan BOT) -->
     <div class="hp hp-bot">
       <img class="hp-img" src="{% static 'game/img/healthBarBot.png' %}" alt="Bot">
       <span id="hp-bot" class="hp-value">10</span>
+      <div class="streak-badge streak-bot">
+        STREAK: <span id="streak-bot">0</span>
+      </div>
     </div>
 
     <!-- Hasil ronde: menang.png / kalah.png / seri.png -->
