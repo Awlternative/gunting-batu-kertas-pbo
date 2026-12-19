@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play - Gunting Batu Kertas</title>
+  <link href="https://unpkg.com/nes.css@2.3.0/css/nes.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Press Start 2P', cursive;
+      background-color: #ccf02a;
+      color: #000;
+      margin: 0;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .top-bar {
+      max-width: 900px;
+      margin: 0 auto 24px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-grid {
+      max-width: 900px;
+      margin: 0 auto 28px auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .status-card {
+      background-color: #fff;
+      text-align: left;
+    }
+
+    .indicator-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .choice-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .round-box {
+      max-width: 900px;
+      margin: 0 auto 24px auto;
+      background-color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="{% url 'home' %}" class="nes-btn">HOME</a>
+    <a href="{% url 'credits' %}" class="nes-btn is-warning">CREDITS</a>
+  </div>
+
+  <!-- Indikator Level dan Streak: Player & Bot -->
+  <div class="status-grid">
+    <div class="nes-container is-rounded status-card" id="player-status">
+      <p class="title">PLAYER</p>
+      <div class="indicator-row">
+        <span>Level:</span>
+        <span class="nes-badge">
+          <span class="is-primary" id="player-level">{{ player_level|default:1 }}</span>
+        </span>
+      </div>
+      <div class="indicator-row">
+        <span>Streak:</span>
+        <span class="nes-badge">
+          <span class="is-success" id="player-streak">{{ player_streak|default:0 }}</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="nes-container is-rounded status-card" id="bot-status">
+      <p class="title">BOT</p>
+      <div class="indicator-row">
+        <span>Level:</span>
+        <span class="nes-badge">
+          <span class="is-error" id="bot-level">{{ bot_level|default:1 }}</span>
+        </span>
+      </div>
+      <div class="indicator-row">
+        <span>Streak:</span>
+        <span class="nes-badge">
+          <span class="is-warning" id="bot-streak">{{ bot_streak|default:0 }}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Area Pilih Suit -->
+  <div class="nes-container is-rounded round-box">
+    <p class="title">PILIH SERANGAN</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="choice-buttons">
+        <button type="submit" name="choice" value="Gunting" class="nes-btn is-primary">Gunting</button>
+        <button type="submit" name="choice" value="Batu" class="nes-btn is-success">Batu</button>
+        <button type="submit" name="choice" value="Kertas" class="nes-btn is-warning">Kertas</button>
+      </div>
+    </form>
+
+    {% if result %}
+      <p>Player: <strong>{{ player_choice }}</strong> vs Bot: <strong>{{ computer_choice }}</strong></p>
+      <p>Hasil Ronde: <strong>{{ result }}</strong></p>
+    {% endif %}
+  </div>
+</body>
+</html>
