@@ -18,7 +18,9 @@
   --red: #d11;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -50,7 +52,7 @@ body {
 }
 
 /* =========================================================
-   1. MAIN MENU
+1. MAIN MENU
    ========================================================= */
 #screen-menu {
   align-items: center;
@@ -101,7 +103,7 @@ body {
 }
 
 /* =========================================================
-   3. INPUT JUMLAH LEVEL
+3. INPUT JUMLAH LEVEL
    Susunan: teks jumlahLevelText.png, kotak inputLevel.png (angka diketik
    di dalam kotak biru), lalu tombol Start.
    ========================================================= */
@@ -174,7 +176,7 @@ body {
 }
 
 /* =========================================================
-   4. TRANSISI LEVEL (masuk dari kiri kasar, keluar ke kanan)
+4. TRANSISI LEVEL (masuk dari kiri kasar, keluar ke kanan)
    ========================================================= */
 #screen-transition {
   overflow: hidden;
@@ -217,13 +219,30 @@ body {
 }
 
 /* =========================================================
-   5. LAYAR PERMAINAN
+5. LAYAR PERMAINAN
    ========================================================= */
 #screen-game {
   overflow: hidden;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+/* ---------- Indikator Level (tengah atas) ---------- */
+.level-indicator {
+  position: absolute;
+  top: 2.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 6px 16px;
+  color: var(--white);
+  background: var(--blue);
+  border: 3px solid #000;
+  font-size: clamp(14px, 2vw, 28px);
+  letter-spacing: 0.08em;
+  text-shadow: 2px 2px 0 #000;
+  white-space: nowrap;
 }
 
 /* ---------- Health bar ----------
@@ -258,10 +277,27 @@ body {
   text-shadow: 2px 2px 0 rgba(0, 0, 0, .4);
 }
 
+/* ---------- Indikator Streak (tepat di bawah HP) ---------- */
+.streak-badge {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  background: rgba(0, 0, 0, 0.72);
+  border: 2px solid #000;
+  color: var(--white);
+  font-size: clamp(10px, 1.25vw, 18px);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.streak-player { color: #7be0ff; }
+.streak-bot    { color: #ff9e9e; }
+
 /* ---------- Gambar hasil ronde ---------- */
 .round-result {
   position: absolute;
-  top: 6%;
+  top: 12%;                      /* digeser agar tidak menimpa indikator LEVEL */
   left: 50%;
   transform: translateX(-50%);
   height: clamp(40px, 8vw, 110px);
@@ -400,7 +436,7 @@ body {
 }
 
 /* =========================================================
-   8. PAUSE (overlay di atas layar permainan)
+8. PAUSE (overlay di atas layar permainan)
    Susunan mengikuti mockup: judul PAUSE, lalu tiga tombol bertumpuk rapat.
    ========================================================= */
 .pause-overlay {
@@ -441,7 +477,7 @@ body {
 }
 
 /* =========================================================
-   2. CREDITS (gambar creditsScene.png bergulir ke atas, berulang)
+2. CREDITS (gambar creditsScene.png bergulir ke atas, berulang)
    ========================================================= */
 #screen-credits {
   overflow: hidden;
