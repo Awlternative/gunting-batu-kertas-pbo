@@ -133,5 +133,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'game',  # <-- Tambahkan ini
+    'game',
 ]
+
+SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies
+
