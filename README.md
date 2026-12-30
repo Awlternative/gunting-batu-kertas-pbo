@@ -1,7 +1,16 @@
 # Gunting Batu Kertas: Turn-Based RPG
 
 > [!NOTE]
+> ### 🇮🇩 ID
+> **Keterbukaan Penggunaan AI:** Kami menggunakan model AI **Claude Sonnet 5.5**, **Gemini Hydrogen**, dan **Gemini Helium** sebagai alat bantu koding. <br>
 > **Catatan Aset Visual:** Game ini menggunakan aset grafis hasil generate AI, parodi lukisan klasik *The Creation of Adam* (Public Domain), serta font freeware *SF Pixelate*. Detail lengkap dapat dibaca pada bagian [Catatan Aset & Hak Cipta](#️-catatan-aset--hak-cipta-assets--copyright-disclaimer) di bagian bawah.
+>
+> ---
+>
+> ### 🇬🇧 EN
+> **AI Usage Disclosure:** We used the AI models **Claude Sonnet 5.5**, **Gemini Hydrogen**, and **Gemini Helium** as coding assistants. <br>
+> **Visual Assets Note:** This game uses AI-generated graphic assets, a parody of the classic painting *The Creation of Adam* (Public Domain), and the freeware font *SF Pixelate*. Full details can be found in the [Assets & Copyright Disclaimer](#️-catatan-aset--hak-cipta-assets--copyright-disclaimer) section below.
+
 
 ## Informasi Proyek
 - **Mata Kuliah:** Pemrograman Berorientasi Objek (PBO)
